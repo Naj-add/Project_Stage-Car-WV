@@ -33,7 +33,9 @@ export const routes: Routes = [
 
     children: [
 
+      // =========================================
       // USER MANAGEMENT
+      // =========================================
 
       {
         path: 'users',
@@ -41,6 +43,19 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/users/users')
             .then(m => m.Users)
+      },
+
+
+      // =========================================
+      // CLIENT MANAGEMENT
+      // =========================================
+
+      {
+        path: 'clients',
+
+        loadComponent: () =>
+          import('./pages/admin/clients/clients')
+            .then(m => m.Clients)
       }
 
     ]

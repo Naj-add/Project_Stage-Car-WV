@@ -11,7 +11,7 @@ from app.models.role import Role
 from app.models.user import User
 from app.controllers.auth_controller import auth_bp
 from app.controllers.user_controller import user_bp
-
+from app.controllers.client_controller import client_bp
 def create_app():
 
     app = Flask(__name__)
@@ -33,6 +33,7 @@ def create_app():
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(user_bp)
+    app.register_blueprint(client_bp)
     @app.get("/health")
     def health():
 
