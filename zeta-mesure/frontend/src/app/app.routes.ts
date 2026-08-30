@@ -56,6 +56,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/clients/clients')
             .then(m => m.Clients)
+      },
+      {
+        path: 'vehicles',
+        loadComponent: () =>
+          import('./pages/admin/vehicles/vehicles')
+            .then(m => m.Vehicles)
       }
 
     ]
