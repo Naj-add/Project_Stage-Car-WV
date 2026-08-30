@@ -1,0 +1,114 @@
+
+<div class="login-page">
+  <div class="login-card">
+
+    @if (!loggedIn) {
+
+      <div class="login-header">
+        <h1>ZETA-MESURE</h1>
+        <p>Warehouse Management System</p>
+      </div>
+
+      <form (ngSubmit)="login()">
+
+        <div class="form-group">
+          <label for="username">Username</label>
+
+          <input
+            id="username"
+            type="text"
+            name="username"
+            [(ngModel)]="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+
+          <input
+            id="password"
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        @if (errorMessage) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
+
+        @if (successMessage) {
+          <div class="success-message">
+            {{ successMessage }}
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="loading"
+        >
+          @if (loading) {
+            Logging in...
+          } @else {
+            Login
+          }
+        </button>
+
+      </form>
+
+    } @else {
+
+      <div class="logged-in">
+
+        <div class="login-header">
+          <h1>Welcome!</h1>
+          <p>You are successfully logged in.</p>
+        </div>
+
+        <div class="user-info">
+          <p>
+            <strong>Username:</strong>
+            {{ currentUser?.username }}
+          </p>
+
+          <p>
+            <strong>Name:</strong>
+            {{ currentUser?.full_name }}
+          </p>
+
+          <p>
+            <strong>Email:</strong>
+            {{ currentUser?.email }}
+          </p>
+
+          <p>
+            <strong>Role ID:</strong>
+            {{ currentUser?.role_id }}
+          </p>
+        </div>
+
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="logout()"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+</div>

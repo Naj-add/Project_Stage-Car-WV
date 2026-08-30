@@ -1,0 +1,200 @@
+<div class="admin-layout">
+
+  <!-- ========================================= -->
+  <!-- SIDEBAR -->
+  <!-- ========================================= -->
+
+  <aside class="sidebar">
+
+    <div class="logo">
+
+      <h1>ZETA-MESURE</h1>
+
+      <span>Warehouse Management</span>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">
+
+        <span class="icon">⌂</span>
+
+        Dashboard
+
+      </a>
+
+
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="active">
+
+        <span class="icon">👤</span>
+
+        User Management
+
+      </a>
+
+
+      <a
+        routerLink="/admin/clients"
+        routerLinkActive="active">
+
+        <span class="icon">👥</span>
+
+        Clients
+
+      </a>
+
+
+      <a
+        routerLink="/admin/vehicles"
+        routerLinkActive="active">
+
+        <span class="icon">🚛</span>
+
+        Vehicles
+
+      </a>
+
+
+      <a
+        routerLink="/admin/sections"
+        routerLinkActive="active">
+
+        <span class="icon">▦</span>
+
+        Sections
+
+      </a>
+
+
+      <a
+        routerLink="/admin/stock"
+        routerLinkActive="active">
+
+        <span class="icon">📦</span>
+
+        Stock
+
+      </a>
+
+
+      <a
+        routerLink="/admin/orders"
+        routerLinkActive="active">
+
+        <span class="icon">📋</span>
+
+        Orders
+
+      </a>
+
+
+      <a
+        routerLink="/admin/operations"
+        routerLinkActive="active">
+
+        <span class="icon">⚙</span>
+
+        Operations
+
+      </a>
+
+
+      <a
+        routerLink="/admin/weighings"
+        routerLinkActive="active">
+
+        <span class="icon">⚖</span>
+
+        Weighings
+
+      </a>
+
+
+      <a
+        routerLink="/admin/alerts"
+        routerLinkActive="active">
+
+        <span class="icon">⚠</span>
+
+        Alerts & Incidents
+
+      </a>
+
+    </nav>
+
+
+    <!-- SIDEBAR BOTTOM -->
+
+    <div class="sidebar-footer">
+
+      <button class="logout-button">
+
+        <span>↪</span>
+
+        Logout
+
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- ========================================= -->
+  <!-- MAIN AREA -->
+  <!-- ========================================= -->
+
+  <main class="main-area">
+
+    <!-- TOP BAR -->
+
+    <header class="topbar">
+
+      <div>
+
+        <span class="system-title">
+          Administration
+        </span>
+
+      </div>
+
+
+      <div class="user-info">
+
+        <div class="avatar">
+          A
+        </div>
+
+        <div class="user-details">
+
+          <strong>Administrator</strong>
+
+          <span>System Administrator</span>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <!-- PAGE CONTENT -->
+
+    <section class="page-content">
+
+      <router-outlet></router-outlet>
+
+    </section>
+
+  </main>
+
+</div>
