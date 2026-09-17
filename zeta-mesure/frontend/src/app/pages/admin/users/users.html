@@ -1,0 +1,512 @@
+<div class="users-page">
+
+  <!-- ================================================= -->
+  <!-- PAGE HEADER -->
+  <!-- ================================================= -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>User Management</h1>
+
+      <p>
+        Manage system users and their roles.
+      </p>
+
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="openCreateForm()">
+
+      + Add User
+
+    </button>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- SUCCESS MESSAGE -->
+  <!-- ================================================= -->
+
+  <div
+    class="alert success"
+    *ngIf="successMessage">
+
+    {{ successMessage }}
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- ERROR MESSAGE -->
+  <!-- ================================================= -->
+
+  <div
+    class="alert error"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- CREATE USER FORM -->
+  <!-- ================================================= -->
+
+  <div
+    class="form-card"
+    *ngIf="showCreateForm">
+
+    <div class="form-header">
+
+      <h2>Create User</h2>
+
+      <button
+        class="close-button"
+        (click)="closeCreateForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- USERNAME -->
+
+      <div class="form-group">
+
+        <label>Username</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newUser.username"
+          placeholder="Enter username">
+
+      </div>
+
+
+      <!-- PASSWORD -->
+
+      <div class="form-group">
+
+        <label>Password</label>
+
+        <input
+          type="password"
+          [(ngModel)]="newUser.password"
+          placeholder="Enter password">
+
+      </div>
+
+
+      <!-- FULL NAME -->
+
+      <div class="form-group">
+
+        <label>Full name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newUser.full_name"
+          placeholder="Enter full name">
+
+      </div>
+
+
+      <!-- EMAIL -->
+
+      <div class="form-group">
+
+        <label>Email</label>
+
+        <input
+          type="email"
+          [(ngModel)]="newUser.email"
+          placeholder="Enter email">
+
+      </div>
+
+
+      <!-- ROLE -->
+
+      <div class="form-group">
+
+        <label>Role</label>
+
+        <select
+          [(ngModel)]="newUser.role_id">
+
+          <option [ngValue]="1">
+            Back Office
+          </option>
+
+          <option [ngValue]="3">
+            Dispatch
+          </option>
+
+          <option [ngValue]="4">
+            Agent
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeCreateForm()">
+
+        Cancel
+
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="createUser()">
+
+        Create User
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- EDIT USER FORM -->
+  <!-- ================================================= -->
+
+  <div
+    class="form-card"
+    *ngIf="showEditForm && selectedUser">
+
+    <div class="form-header">
+
+      <div>
+
+        <h2>Edit User</h2>
+
+        <p class="edit-subtitle">
+          Editing: {{ selectedUser.username }}
+        </p>
+
+      </div>
+
+      <button
+        class="close-button"
+        (click)="closeEditForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- USERNAME -->
+
+      <div class="form-group">
+
+        <label>Username</label>
+
+        <input
+          type="text"
+          [value]="selectedUser.username"
+          disabled>
+
+        <small>
+          Username cannot be changed.
+        </small>
+
+      </div>
+
+
+      <!-- FULL NAME -->
+
+      <div class="form-group">
+
+        <label>Full name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="editUser.full_name"
+          placeholder="Enter full name">
+
+      </div>
+
+
+      <!-- EMAIL -->
+
+      <div class="form-group">
+
+        <label>Email</label>
+
+        <input
+          type="email"
+          [(ngModel)]="editUser.email"
+          placeholder="Enter email">
+
+      </div>
+
+
+      <!-- ROLE -->
+
+      <div class="form-group">
+
+        <label>Role</label>
+
+        <select
+          [(ngModel)]="editUser.role_id">
+
+          <option [ngValue]="1">
+            Back Office
+          </option>
+
+          <option [ngValue]="2">
+            Administrator
+          </option>
+
+          <option [ngValue]="3">
+            Dispatch
+          </option>
+
+          <option [ngValue]="4">
+            Agent
+          </option>
+
+          <option [ngValue]="5">
+            Client
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- STATUS -->
+
+      <div class="form-group">
+
+        <label>Status</label>
+
+        <select
+          [(ngModel)]="editUser.is_active">
+
+          <option [ngValue]="1">
+            Active
+          </option>
+
+          <option [ngValue]="0">
+            Inactive
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeEditForm()">
+
+        Cancel
+
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="updateUser()">
+
+        Update User
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- LOADING -->
+  <!-- ================================================= -->
+
+  <div
+    class="loading"
+    *ngIf="loading">
+
+    Loading users...
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- USERS TABLE -->
+  <!-- ================================================= -->
+
+  <div
+    class="table-card"
+    *ngIf="!loading">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+
+          <th>Username</th>
+
+          <th>Full Name</th>
+
+          <th>Email</th>
+
+          <th>Role</th>
+
+          <th>Status</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let user of users">
+
+          <!-- ID -->
+
+          <td>
+            {{ user.user_id }}
+          </td>
+
+
+          <!-- USERNAME -->
+
+          <td>
+
+            <strong>
+              {{ user.username }}
+            </strong>
+
+          </td>
+
+
+          <!-- FULL NAME -->
+
+          <td>
+            {{ user.full_name || '-' }}
+          </td>
+
+
+          <!-- EMAIL -->
+
+          <td>
+            {{ user.email || '-' }}
+          </td>
+
+
+          <!-- ROLE -->
+
+          <td>
+
+            <span class="role-badge">
+
+              {{ getRoleName(user.role_id) }}
+
+            </span>
+
+          </td>
+
+
+          <!-- STATUS -->
+
+          <td>
+
+            <span
+              class="status-badge"
+              [class.active]="user.is_active === 1"
+              [class.inactive]="user.is_active !== 1">
+
+              {{ user.is_active === 1 ? 'Active' : 'Inactive' }}
+
+            </span>
+
+          </td>
+
+
+          <!-- ACTIONS -->
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                class="btn-edit"
+                (click)="openEditForm(user)">
+
+                Edit
+
+              </button>
+
+
+              <button
+                class="btn-delete"
+                [disabled]="user.is_active !== 1"
+                (click)="deleteUser(user)">
+
+                Deactivate
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+
+        <!-- EMPTY -->
+
+        <tr
+          *ngIf="users.length === 0">
+
+          <td
+            colspan="7"
+            class="empty">
+
+            No users found.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

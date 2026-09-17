@@ -1,0 +1,418 @@
+<div class="clients-page">
+
+  <!-- ================================================= -->
+  <!-- HEADER -->
+  <!-- ================================================= -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>Client Management</h1>
+
+      <p>
+        Manage warehouse clients and their contact information.
+      </p>
+
+    </div>
+
+    <button
+      class="btn-primary"
+      (click)="openCreateForm()">
+
+      + Add Client
+
+    </button>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- SUCCESS -->
+  <!-- ================================================= -->
+
+  <div
+    class="alert success"
+    *ngIf="successMessage">
+
+    {{ successMessage }}
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- ERROR -->
+  <!-- ================================================= -->
+
+  <div
+    class="alert error"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- CREATE CLIENT -->
+  <!-- ================================================= -->
+
+  <div
+    class="form-card"
+    *ngIf="showCreateForm">
+
+    <div class="form-header">
+
+      <h2>Create Client</h2>
+
+      <button
+        class="close-button"
+        (click)="closeCreateForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- NAME -->
+
+      <div class="form-group">
+
+        <label>Client Name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newClient.name"
+          placeholder="Enter client name">
+
+      </div>
+
+
+      <!-- EMAIL -->
+
+      <div class="form-group">
+
+        <label>Email</label>
+
+        <input
+          type="email"
+          [(ngModel)]="newClient.email"
+          placeholder="Enter email">
+
+      </div>
+
+
+      <!-- PHONE -->
+
+      <div class="form-group">
+
+        <label>Phone</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newClient.phone"
+          placeholder="Enter phone number">
+
+      </div>
+
+
+      <!-- ADDRESS -->
+
+      <div class="form-group">
+
+        <label>Address</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newClient.address"
+          placeholder="Enter address">
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeCreateForm()">
+
+        Cancel
+
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="createClient()">
+
+        Create Client
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- EDIT CLIENT -->
+  <!-- ================================================= -->
+
+  <div
+    class="form-card"
+    *ngIf="showEditForm && selectedClient">
+
+    <div class="form-header">
+
+      <div>
+
+        <h2>Edit Client</h2>
+
+        <p class="edit-subtitle">
+
+          Editing:
+          {{ selectedClient.name }}
+
+        </p>
+
+      </div>
+
+      <button
+        class="close-button"
+        (click)="closeEditForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- ID -->
+
+      <div class="form-group">
+
+        <label>Client ID</label>
+
+        <input
+          type="text"
+          [value]="selectedClient.client_id"
+          disabled>
+
+        <small>
+          Client ID cannot be changed.
+        </small>
+
+      </div>
+
+
+      <!-- NAME -->
+
+      <div class="form-group">
+
+        <label>Client Name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="editClient.name"
+          placeholder="Enter client name">
+
+      </div>
+
+
+      <!-- EMAIL -->
+
+      <div class="form-group">
+
+        <label>Email</label>
+
+        <input
+          type="email"
+          [(ngModel)]="editClient.email"
+          placeholder="Enter email">
+
+      </div>
+
+
+      <!-- PHONE -->
+
+      <div class="form-group">
+
+        <label>Phone</label>
+
+        <input
+          type="text"
+          [(ngModel)]="editClient.phone"
+          placeholder="Enter phone number">
+
+      </div>
+
+
+      <!-- ADDRESS -->
+
+      <div class="form-group">
+
+        <label>Address</label>
+
+        <input
+          type="text"
+          [(ngModel)]="editClient.address"
+          placeholder="Enter address">
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeEditForm()">
+
+        Cancel
+
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="updateClient()">
+
+        Update Client
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- LOADING -->
+  <!-- ================================================= -->
+
+  <div
+    class="loading"
+    *ngIf="loading">
+
+    Loading clients...
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- CLIENT TABLE -->
+  <!-- ================================================= -->
+
+  <div
+    class="table-card"
+    *ngIf="!loading">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+
+          <th>Client Name</th>
+
+          <th>Email</th>
+
+          <th>Phone</th>
+
+          <th>Address</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let client of clients">
+
+          <td>
+            {{ client.client_id }}
+          </td>
+
+          <td>
+
+            <strong>
+              {{ client.name }}
+            </strong>
+
+          </td>
+
+          <td>
+            {{ client.email || '-' }}
+          </td>
+
+          <td>
+            {{ client.phone || '-' }}
+          </td>
+
+          <td>
+            {{ client.address || '-' }}
+          </td>
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                class="btn-edit"
+                (click)="openEditForm(client)">
+
+                Edit
+
+              </button>
+
+              <button
+                class="btn-delete"
+                (click)="deleteClient(client)">
+
+                Delete
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+
+        <!-- EMPTY -->
+
+        <tr
+          *ngIf="clients.length === 0">
+
+          <td
+            colspan="6"
+            class="empty">
+
+            No clients found.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

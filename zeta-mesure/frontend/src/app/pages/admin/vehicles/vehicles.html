@@ -1,0 +1,371 @@
+<div class="vehicles-page">
+
+  <!-- HEADER -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>Vehicle Management</h1>
+
+      <p>
+        Manage vehicles and their driver information.
+      </p>
+
+    </div>
+
+
+    <button
+      class="btn-primary"
+      (click)="openCreateForm()">
+
+      + Add Vehicle
+
+    </button>
+
+  </div>
+
+
+  <!-- SUCCESS -->
+
+  <div
+    class="alert success"
+    *ngIf="successMessage">
+
+    {{ successMessage }}
+
+  </div>
+
+
+  <!-- ERROR -->
+
+  <div
+    class="alert error"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- CREATE -->
+
+  <div
+    class="form-card"
+    *ngIf="showCreateForm">
+
+    <div class="form-header">
+
+      <h2>Add Vehicle</h2>
+
+
+      <button
+        class="close-button"
+        (click)="closeCreateForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+
+      <div class="form-group">
+
+        <label>
+          Registration Number *
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="newVehicle.registration_number"
+          placeholder="Example: 12345-A-6">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Vehicle Type
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="newVehicle.vehicle_type"
+          placeholder="Truck, Van, Trailer...">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Driver Name
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="newVehicle.driver_name"
+          placeholder="Enter driver name">
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeCreateForm()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        class="btn-primary"
+        (click)="createVehicle()">
+
+        Create Vehicle
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- EDIT -->
+
+  <div
+    class="form-card"
+    *ngIf="showEditForm && selectedVehicle">
+
+    <div class="form-header">
+
+      <div>
+
+        <h2>Edit Vehicle</h2>
+
+        <p class="edit-subtitle">
+
+          Editing:
+          {{ selectedVehicle.registration_number }}
+
+        </p>
+
+      </div>
+
+
+      <button
+        class="close-button"
+        (click)="closeEditForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+
+      <div class="form-group">
+
+        <label>
+          Registration Number *
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="editVehicle.registration_number"
+          placeholder="Registration number">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Vehicle Type
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="editVehicle.vehicle_type"
+          placeholder="Vehicle type">
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Driver Name
+        </label>
+
+        <input
+          type="text"
+          [(ngModel)]="editVehicle.driver_name"
+          placeholder="Driver name">
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeEditForm()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        class="btn-primary"
+        (click)="updateVehicle()">
+
+        Update Vehicle
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- LOADING -->
+
+  <div
+    class="loading"
+    *ngIf="loading">
+
+    Loading vehicles...
+
+  </div>
+
+
+  <!-- TABLE -->
+
+  <div
+    class="table-card"
+    *ngIf="!loading">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+
+          <th>Registration Number</th>
+
+          <th>Vehicle Type</th>
+
+          <th>Driver Name</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let vehicle of vehicles">
+
+
+          <td>
+
+            {{ vehicle.vehicle_id }}
+
+          </td>
+
+
+          <td>
+
+            <strong>
+
+              {{ vehicle.registration_number }}
+
+            </strong>
+
+          </td>
+
+
+          <td>
+
+            {{ vehicle.vehicle_type || '-' }}
+
+          </td>
+
+
+          <td>
+
+            {{ vehicle.driver_name || '-' }}
+
+          </td>
+
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                class="btn-edit"
+                (click)="openEditForm(vehicle)">
+
+                Edit
+
+              </button>
+
+
+              <button
+                class="btn-delete"
+                (click)="deleteVehicle(vehicle)">
+
+                Delete
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+
+        <tr
+          *ngIf="vehicles.length === 0">
+
+          <td
+            colspan="5"
+            class="empty">
+
+            No vehicles found.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

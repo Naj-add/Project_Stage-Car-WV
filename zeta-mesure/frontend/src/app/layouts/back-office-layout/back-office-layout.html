@@ -1,0 +1,84 @@
+<div class="back-office-layout">
+
+  <aside class="sidebar">
+
+    <div class="logo">
+
+      <h1>ZETA-MESURE</h1>
+
+      <span>Back Office</span>
+
+    </div>
+
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/back-office/alerts"
+        routerLinkActive="active"
+      >
+        <span class="icon">⚠</span>
+        Alerts
+      </a>
+      <a 
+        routerLink="/back-office/transport-incidents"
+        routerLinkActivate="active"
+      >
+        <span class="icon">🚛</span>
+        Transport Incidents
+      </a>
+
+    </nav>
+
+
+    <div class="sidebar-footer">
+
+      <button
+        class="logout-button"
+        (click)="logout()"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <main class="main-area">
+
+    <header class="topbar">
+
+      <span class="system-title">
+        ZETA-MESURE
+      </span>
+
+
+      <div class="user-info">
+
+        <div class="avatar">
+          BO
+        </div>
+
+        <div class="user-details">
+
+          <strong>Back Office</strong>
+
+          <span>Operations Management</span>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="page-content">
+
+      <router-outlet></router-outlet>
+
+    </section>
+
+  </main>
+
+</div>

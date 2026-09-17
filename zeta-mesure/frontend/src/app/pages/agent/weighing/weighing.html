@@ -1,0 +1,1000 @@
+<div class="weighing-page">
+
+  <!-- ================================================= -->
+  <!-- PAGE HEADER -->
+  <!-- ================================================= -->
+
+  <div class="page-header">
+
+    <button
+      class="back-button"
+      type="button"
+      (click)="goBack()">
+
+      ← Back to operations
+
+    </button>
+
+    <div class="operation-reference">
+
+      Operation #{{ operationId }}
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- GENERAL MESSAGES -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="errorMessage"
+    class="error-message">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <div
+    *ngIf="successMessage"
+    class="success-message">
+
+    ✓ {{ successMessage }}
+
+  </div>
+
+
+  <div class="weighing-card">
+
+
+    <!-- ================================================= -->
+    <!-- HEADER -->
+    <!-- ================================================= -->
+
+    <div class="card-top">
+
+      <div>
+
+        <span class="eyebrow">
+          LIVE WEIGHING
+        </span>
+
+        <h1>
+          Section {{ sectionCode }}
+        </h1>
+
+      </div>
+
+
+      <!-- LIVE STATUS -->
+
+      <div class="status-area">
+
+        <div
+          class="live-indicator"
+          *ngIf="
+            state === 'WEIGHING'
+          ">
+
+          <span class="live-dot"></span>
+
+          LIVE
+
+        </div>
+
+
+        <div
+          class="state-badge"
+          [class.idle]="state === 'IDLE'"
+          [class.weighing]="state === 'WEIGHING'"
+          [class.ready]="state === 'READY'"
+          [class.validated]="
+            state === 'COMPLETED' ||
+            state === 'VALIDATED'
+          "
+          [class.cancelled]="
+            state === 'CANCELLED'
+          ">
+
+          {{ state }}
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- WEIGHT -->
+    <!-- ================================================= -->
+
+    <div class="weight-display">
+
+      <span class="weight-label">
+        Current weight
+      </span>
+
+
+      <div
+        class="weight-value"
+        [class.weight-live]="
+          state === 'WEIGHING'
+        "
+        [class.weight-ready]="
+          state === 'READY'
+        ">
+
+        {{
+          currentWeight
+            | number:'1.3-3'
+        }}
+
+        <span>kg</span>
+
+      </div>
+
+
+      <div class="expected">
+
+        Expected:
+
+        <strong>
+
+          {{
+            expectedWeight
+              | number:'1.0-3'
+          }}
+
+          kg
+
+        </strong>
+
+      </div>
+
+
+      <!-- LIVE INFORMATION -->
+
+      <div
+        class="live-weight-info"
+        *ngIf="
+          state === 'WEIGHING'
+        ">
+
+        <span class="live-dot"></span>
+
+        Weight is being received from
+        OPC-UA / S7
+
+      </div>
+
+
+      <div
+        class="ready-weight-info"
+        *ngIf="
+          state === 'READY'
+        ">
+
+        ✓ Stable weight received —
+        ready for validation
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- MEASUREMENTS -->
+    <!-- ================================================= -->
+
+    <div class="measurement-grid">
+
+      <div class="measurement">
+
+        <span>
+          Difference
+        </span>
+
+        <strong
+          [class.positive]="
+            getWeightDifference() > 0
+          "
+          [class.negative]="
+            getWeightDifference() < 0
+          ">
+
+          {{
+            getWeightDifference()
+              | number:'1.3-3'
+          }}
+
+          kg
+
+        </strong>
+
+      </div>
+
+
+      <div class="measurement">
+
+        <span>
+          Stability
+        </span>
+
+        <strong>
+
+          {{ stableReadings }} / 3
+
+        </strong>
+
+      </div>
+
+
+      <div class="measurement">
+
+        <span>
+          Source
+        </span>
+
+        <strong>
+          OPC-UA / S7
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- STABILITY -->
+    <!-- ================================================= -->
+
+    <div
+      class="stability-message"
+      [class.stable]="isStable">
+
+      <span *ngIf="!isStable">
+
+        ⏳ Waiting for stable weight...
+
+      </span>
+
+      <span *ngIf="isStable">
+
+        ✓ Weight is stable — ready for validation
+
+      </span>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- MERCHANDISE AI -->
+    <!-- ================================================= -->
+
+    <section class="ai-section">
+
+      <div class="ai-section-header">
+
+        <div>
+
+          <span class="ai-eyebrow">
+            ARTIFICIAL INTELLIGENCE
+          </span>
+
+          <h2>
+            📦 Merchandise verification
+          </h2>
+
+          <p>
+            Verify that the merchandise detected
+            by the camera matches the expected product.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="ai-content">
+
+
+        <!-- IMAGE -->
+
+        <div class="image-upload-area">
+
+          <div
+            class="image-preview"
+            *ngIf="merchandisePreview">
+
+            <img
+              [src]="merchandisePreview"
+              alt="Merchandise preview">
+
+          </div>
+
+
+          <div
+            class="empty-image"
+            *ngIf="!merchandisePreview">
+
+            <span>
+              📷
+            </span>
+
+            <p>
+              No section image selected
+            </p>
+
+          </div>
+
+
+          <label class="upload-button">
+
+            Choose section image
+
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onMerchandiseImageSelected($event)">
+
+          </label>
+
+        </div>
+
+
+        <!-- RESULT -->
+
+        <div class="ai-result-panel">
+
+          <div class="ai-info-row">
+
+            <span>
+              Expected product
+            </span>
+
+            <strong>
+              Determined from operation
+            </strong>
+
+          </div>
+
+
+          <div
+            *ngIf="merchandiseLoading"
+            class="ai-loading">
+
+            ⏳ Analyzing merchandise...
+
+          </div>
+
+
+          <div
+            *ngIf="merchandiseError"
+            class="ai-error">
+
+            ⚠ {{ merchandiseError }}
+
+          </div>
+
+
+          <div
+            *ngIf="merchandiseResult"
+            class="ai-result"
+            [class.match]="merchandiseResult.match"
+            [class.mismatch]="!merchandiseResult.match">
+
+
+            <div class="result-status">
+
+              <span
+                *ngIf="merchandiseResult.match">
+
+                ✓ MERCHANDISE VERIFIED
+
+              </span>
+
+              <span
+                *ngIf="!merchandiseResult.match">
+
+                ⚠ MERCHANDISE MISMATCH
+
+              </span>
+
+            </div>
+
+
+            <div class="ai-result-grid">
+
+              <div>
+
+                <span>
+                  Expected
+                </span>
+
+                <strong>
+                  {{ merchandiseResult.expected_product }}
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>
+                  Detected
+                </span>
+
+                <strong>
+                  {{ merchandiseResult.detected_product }}
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>
+                  Confidence
+                </span>
+
+                <strong>
+
+                  {{
+                    merchandiseResult.confidence * 100
+                      | number:'1.1-1'
+                  }}%
+
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <p class="ai-reason">
+
+              {{ merchandiseResult.reason }}
+
+            </p>
+
+
+            <div
+              *ngIf="merchandiseResult.alert_required"
+              class="ai-alert">
+
+              ⚠ Alert required:
+              merchandise does not match
+              the expected product.
+
+            </div>
+
+          </div>
+
+
+          <button
+            class="ai-analyze-button"
+            type="button"
+            (click)="analyzeMerchandise()"
+            [disabled]="
+              merchandiseLoading ||
+              !merchandiseImage
+            ">
+
+            {{
+              merchandiseLoading
+                ? 'Analyzing...'
+                : '🤖 Analyze merchandise'
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================================================= -->
+    <!-- VEHICLE AI -->
+    <!-- ================================================= -->
+
+    <section class="ai-section vehicle-ai">
+
+      <div class="ai-section-header">
+
+        <div>
+
+          <span class="ai-eyebrow">
+            ARTIFICIAL INTELLIGENCE
+          </span>
+
+          <h2>
+            🚗 Vehicle verification
+          </h2>
+
+          <p>
+            Compare the vehicle plate detected
+            at entrance with the plate detected at exit.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="vehicle-images-grid">
+
+
+        <!-- ENTRANCE -->
+
+        <div class="vehicle-image-card">
+
+          <h3>
+            Entrance
+          </h3>
+
+          <div
+            class="vehicle-preview"
+            *ngIf="entrancePreview">
+
+            <img
+              [src]="entrancePreview"
+              alt="Entrance vehicle">
+
+          </div>
+
+
+          <div
+            class="empty-image"
+            *ngIf="!entrancePreview">
+
+            <span>
+              🚘
+            </span>
+
+            <p>
+              No entrance image
+            </p>
+
+          </div>
+
+
+          <label class="upload-button">
+
+            Choose entrance image
+
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onEntranceImageSelected($event)">
+
+          </label>
+
+
+          <div
+            class="detected-plate"
+            *ngIf="
+              plateResult?.entrance?.plate
+            ">
+
+            <span>
+              Detected plate
+            </span>
+
+            <strong>
+              {{ plateResult?.entrance?.plate }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <!-- EXIT -->
+
+        <div class="vehicle-image-card">
+
+          <h3>
+            Exit
+          </h3>
+
+          <div
+            class="vehicle-preview"
+            *ngIf="exitPreview">
+
+            <img
+              [src]="exitPreview"
+              alt="Exit vehicle">
+
+          </div>
+
+
+          <div
+            class="empty-image"
+            *ngIf="!exitPreview">
+
+            <span>
+              🚘
+            </span>
+
+            <p>
+              No exit image
+            </p>
+
+          </div>
+
+
+          <label class="upload-button">
+
+            Choose exit image
+
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onExitImageSelected($event)">
+
+          </label>
+
+
+          <div
+            class="detected-plate"
+            *ngIf="
+              plateResult?.exit?.plate
+            ">
+
+            <span>
+              Detected plate
+            </span>
+
+            <strong>
+              {{ plateResult?.exit?.plate }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- PLATE ERROR -->
+
+      <div
+        *ngIf="plateError"
+        class="ai-error vehicle-error">
+
+        ⚠ {{ plateError }}
+
+      </div>
+
+
+      <!-- VERIFY BUTTON -->
+
+      <button
+        class="verify-vehicle-button"
+        type="button"
+        (click)="verifyVehicle()"
+        [disabled]="
+          plateLoading ||
+          !entranceImage ||
+          !exitImage
+        ">
+
+        {{
+          plateLoading
+            ? 'Verifying vehicle...'
+            : '🚗 Verify vehicle'
+        }}
+
+      </button>
+
+
+      <!-- PLATE RESULT -->
+
+      <div
+        *ngIf="plateResult"
+        class="plate-result"
+        [class.verified]="
+          plateResult.match
+        "
+        [class.mismatch]="
+          !plateResult.match
+        ">
+
+
+        <div class="plate-status">
+
+          <span
+            *ngIf="plateResult.match">
+
+            ✓ VEHICLE VERIFIED
+
+          </span>
+
+          <span
+            *ngIf="!plateResult.match">
+
+            ⚠ PLATE MISMATCH
+
+          </span>
+
+        </div>
+
+
+        <div class="plate-comparison">
+
+          <div>
+
+            <span>
+              Entrance plate
+            </span>
+
+            <strong>
+              {{
+                plateResult.entrance.plate ||
+                'Not detected'
+              }}
+            </strong>
+
+          </div>
+
+
+          <div class="comparison-arrow">
+            →
+          </div>
+
+
+          <div>
+
+            <span>
+              Exit plate
+            </span>
+
+            <strong>
+              {{
+                plateResult.exit.plate ||
+                'Not detected'
+              }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div
+          *ngIf="plateResult.alert_required"
+          class="ai-alert">
+
+          ⚠ Alert required:
+          entrance and exit plates do not match.
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================================================= -->
+    <!-- RECONCILIATION -->
+    <!-- ================================================= -->
+
+    <div
+      class="reconciliation-result"
+      *ngIf="reconciliation">
+
+      <div class="result-header">
+
+        <h2>
+          Reconciliation
+        </h2>
+
+        <span
+          [class.ok]="
+            reconciliation.status === 'OK'
+          "
+          [class.discrepancy]="
+            reconciliation.status === 'DISCREPANCY'
+          ">
+
+          {{ reconciliation.status }}
+
+        </span>
+
+      </div>
+
+
+      <div class="result-grid">
+
+        <div>
+
+          <span>
+            Expected
+          </span>
+
+          <strong>
+
+            {{
+              reconciliation.expected_weight
+                | number:'1.3-3'
+            }}
+
+            kg
+
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>
+            Actual
+          </span>
+
+          <strong>
+
+            {{
+              reconciliation.weighed_weight
+                | number:'1.3-3'
+            }}
+
+            kg
+
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>
+            Difference
+          </span>
+
+          <strong>
+
+            {{
+              reconciliation.difference
+                | number:'1.3-3'
+            }}
+
+            kg
+
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>
+            Threshold
+          </span>
+
+          <strong>
+
+            {{
+              reconciliation.applied_threshold
+                | number:'1.3-3'
+            }}
+
+            kg
+
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- WEIGHT ALERT -->
+    <!-- ================================================= -->
+
+    <div
+      class="alert-result"
+      *ngIf="alert">
+
+      <div class="alert-icon">
+        ⚠
+      </div>
+
+      <div>
+
+        <strong>
+          Weight discrepancy detected
+        </strong>
+
+        <span>
+
+          Alert #{{ alert.alert_id }}
+          — {{ alert.status }}
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- ACTIONS -->
+    <!-- ================================================= -->
+
+    <div class="actions">
+
+      <!-- CANCEL -->
+
+      <button
+        class="cancel-button"
+        type="button"
+        *ngIf="
+          state !== 'COMPLETED' &&
+          state !== 'CANCELLED'
+        "
+        (click)="cancel()"
+        [disabled]="
+          cancelling ||
+          validating
+        ">
+
+        {{
+          cancelling
+            ? 'Cancelling...'
+            : 'Cancel'
+        }}
+
+      </button>
+
+
+      <!-- VALIDATE WEIGHING -->
+
+      <button
+        class="validate-button"
+        type="button"
+        *ngIf="
+          state === 'READY'
+        "
+        (click)="validate()"
+        [disabled]="
+          validating ||
+          cancelling
+        ">
+
+        {{
+          validating
+            ? 'Validating...'
+            : '✓ Validate weighing'
+        }}
+
+      </button>
+
+
+      <!-- AFTER COMPLETION -->
+
+      <button
+        class="back-operation-button"
+        type="button"
+        *ngIf="
+          state === 'COMPLETED' ||
+          state === 'CANCELLED'
+        "
+        (click)="goBack()">
+
+        Back to operations
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

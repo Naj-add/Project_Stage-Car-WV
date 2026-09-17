@@ -1,0 +1,102 @@
+<div class="agent-layout">
+
+  <aside class="sidebar">
+
+    <div class="logo">
+
+      <h1>ZETA-MESURE</h1>
+
+      <span>Agent Interface</span>
+
+    </div>
+
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/agent/dashboard"
+        routerLinkActive="active"
+      >
+        <span class="icon">⌂</span>
+        Dashboard
+      </a>
+
+
+      <a
+        routerLink="/agent/operations"
+        routerLinkActive="active"
+      >
+        <span class="icon">▣</span>
+        Operations
+      </a>
+
+
+      <a
+        routerLink="/agent/weighing"
+        routerLinkActive="active"
+      >
+        <span class="icon">⚖</span>
+        Weighing
+      </a>
+
+      <a
+        routerLink="/agent/reconciliation"
+        routerLinkActive="active"
+      >
+        <span class="icon">✓</span>
+        Reconciliation
+      </a>
+    </nav>
+
+
+    <div class="sidebar-footer">
+
+      <button
+        class="logout-button"
+        (click)="logout()"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <main class="main-area">
+
+    <header class="topbar">
+
+      <span class="system-title">
+        ZETA-MESURE
+      </span>
+
+
+      <div class="user-info">
+
+        <div class="avatar">
+          A
+        </div>
+
+        <div class="user-details">
+
+          <strong>Agent</strong>
+
+          <span>Preparation Agent</span>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="page-content">
+
+      <router-outlet></router-outlet>
+
+    </section>
+
+  </main>
+
+</div>

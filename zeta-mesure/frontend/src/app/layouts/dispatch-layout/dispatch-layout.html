@@ -1,0 +1,75 @@
+<div class="dispatch-layout">
+
+  <aside class="sidebar">
+
+    <div class="logo">
+      <h1>ZETA-MESURE</h1>
+      <span>Warehouse Management</span>
+    </div>
+
+    <div class="role-label">
+      DISPATCH
+    </div>
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/dispatch/assignments"
+        routerLinkActive="active"
+      >
+        <span class="icon">📋</span>
+        Assignments
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+      <button
+        class="logout-button"
+        (click)="logout()"
+      >
+        <span class="icon">↪</span>
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <main class="main-area">
+
+    <header class="topbar">
+
+      <div>
+        <span class="system-title">
+          Dispatch Management
+        </span>
+      </div>
+
+      <div class="user-info">
+
+        <div class="avatar">
+          D
+        </div>
+
+        <div class="user-details">
+          <strong>Dispatch Operator</strong>
+          <span>Command Assignment</span>
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="page-content">
+
+      <router-outlet></router-outlet>
+
+    </section>
+
+  </main>
+
+</div>

@@ -1,0 +1,665 @@
+<div class="sections-page">
+
+
+  <!-- ================================================= -->
+  <!-- PAGE HEADER -->
+  <!-- ================================================= -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>Section Management</h1>
+
+      <p>
+        Manage warehouse sections, products and configurations.
+      </p>
+
+    </div>
+
+    <button
+      class="primary-btn"
+      (click)="openCreateSection()"
+    >
+      + New Section
+    </button>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- SECTION FORM -->
+  <!-- ================================================= -->
+
+  <div
+    class="form-card"
+    *ngIf="showSectionForm"
+  >
+
+    <h2>
+
+      {{
+        editingSectionId === null
+          ? 'Create Section'
+          : 'Edit Section'
+      }}
+
+    </h2>
+
+
+    <div class="form-grid">
+
+
+      <div>
+
+        <label>Code</label>
+
+        <input
+          type="text"
+          [(ngModel)]="sectionForm.code"
+          placeholder="S03"
+        >
+
+      </div>
+
+
+      <div>
+
+        <label>Name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="sectionForm.name"
+          placeholder="Section Carottes"
+        >
+
+      </div>
+
+
+      <div class="full-width">
+
+        <label>Description</label>
+
+        <textarea
+          [(ngModel)]="sectionForm.description"
+          placeholder="Description..."
+        ></textarea>
+
+      </div>
+
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="secondary-btn"
+        (click)="cancelSectionForm()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="primary-btn"
+        (click)="saveSection()"
+      >
+        Save
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- MAIN GRID -->
+  <!-- ================================================= -->
+
+  <div class="content-grid">
+
+
+    <!-- ================================================= -->
+    <!-- SECTIONS LIST -->
+    <!-- ================================================= -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <h2>Sections</h2>
+
+        <span>
+          {{ sections.length }}
+        </span>
+
+      </div>
+
+
+      <div
+        class="empty"
+        *ngIf="sections.length === 0"
+      >
+        No sections found.
+      </div>
+
+
+      <div
+        class="section-item"
+
+        *ngFor="let section of sections"
+
+        [class.selected]="
+          selectedSection?.section_id ===
+          section.section_id
+        "
+
+        (click)="selectSection(section)"
+      >
+
+
+        <div>
+
+          <strong>
+            {{ section.name }}
+          </strong>
+
+          <small>
+            {{ section.code }}
+          </small>
+
+        </div>
+
+
+        <div class="item-actions">
+
+          <button
+            class="edit-btn"
+
+            (click)="
+              openEditSection(section);
+              $event.stopPropagation()
+            "
+          >
+            Edit
+          </button>
+
+
+          <button
+            class="delete-btn"
+
+            (click)="
+              deleteSection(section);
+              $event.stopPropagation()
+            "
+          >
+            Delete
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- SECTION DETAILS -->
+    <!-- ================================================= -->
+
+    <div class="card">
+
+
+      <!-- NO SECTION SELECTED -->
+
+      <div
+        *ngIf="!selectedSection"
+        class="empty large"
+      >
+
+        Select a section to see its details.
+
+      </div>
+
+
+      <!-- SECTION SELECTED -->
+
+      <div *ngIf="selectedSection">
+
+
+        <!-- ============================================= -->
+        <!-- HEADER -->
+        <!-- ============================================= -->
+
+        <div class="card-header">
+
+          <div>
+
+            <h2>
+              {{ selectedSection.name }}
+            </h2>
+
+            <small>
+              {{ selectedSection.code }}
+            </small>
+
+          </div>
+
+
+          <span
+            class="status"
+
+            [class.inactive]="
+              selectedSection.is_active === 0
+            "
+          >
+
+            {{
+              selectedSection.is_active === 1
+                ? 'Active'
+                : 'Inactive'
+            }}
+
+          </span>
+
+        </div>
+
+
+        <p class="description">
+
+          {{ selectedSection.description }}
+
+        </p>
+
+
+        <!-- ============================================= -->
+        <!-- PRODUCTS -->
+        <!-- ============================================= -->
+
+        <div class="subsection">
+
+
+          <div class="subsection-header">
+
+            <h3>
+              Products
+            </h3>
+
+          </div>
+
+
+          <!-- ASSIGN PRODUCT -->
+
+          <div class="product-assignment">
+
+
+            <select
+              [(ngModel)]="selectedProductId"
+            >
+
+              <option
+                [ngValue]="null"
+              >
+                Select a product...
+              </option>
+
+
+              <option
+                *ngFor="
+                  let product of getAvailableProducts()
+                "
+
+                [ngValue]="product.product_id"
+              >
+
+                {{ product.name }}
+                —
+                {{ product.code }}
+
+              </option>
+
+            </select>
+
+
+            <button
+              class="primary-btn"
+              (click)="assignProduct()"
+            >
+              + Assign Product
+            </button>
+
+          </div>
+
+
+          <!-- ASSIGNED PRODUCTS -->
+
+          <div
+            class="product-item"
+
+            *ngFor="
+              let product of sectionProducts
+            "
+          >
+
+
+            <div class="product-info">
+
+              <strong>
+                {{ product.name }}
+              </strong>
+
+              <small>
+
+                {{ product.code }}
+
+                ·
+
+                {{ product.unit }}
+
+              </small>
+
+              <p
+                *ngIf="product.description"
+              >
+                {{ product.description }}
+              </p>
+
+            </div>
+
+
+            <button
+              class="delete-btn"
+
+              (click)="removeProduct(product)"
+            >
+              Remove
+            </button>
+
+          </div>
+
+
+          <!-- NO PRODUCTS -->
+
+          <div
+            class="empty"
+
+            *ngIf="
+              sectionProducts.length === 0
+            "
+          >
+
+            No products assigned to this section.
+
+          </div>
+
+
+        </div>
+
+
+        <!-- ============================================= -->
+        <!-- CONFIGURATIONS -->
+        <!-- ============================================= -->
+
+        <div class="subsection">
+
+
+          <div class="subsection-header">
+
+            <h3>
+              Configurations
+            </h3>
+
+
+            <button
+              class="primary-btn small"
+
+              (click)="
+                openConfigurationForm()
+              "
+            >
+              + Configuration
+            </button>
+
+          </div>
+
+
+          <!-- CONFIGURATION FORM -->
+
+          <div
+            class="configuration-form"
+
+            *ngIf="
+              showConfigurationForm
+            "
+          >
+
+
+            <div class="form-grid">
+
+
+              <div>
+
+                <label>
+                  Type
+                </label>
+
+                <input
+                  type="text"
+
+                  [(ngModel)]="
+                    configurationForm.configuration_type
+                  "
+
+                  placeholder="FRIGO"
+                >
+
+              </div>
+
+
+              <div>
+
+                <label>
+                  Name
+                </label>
+
+                <input
+                  type="text"
+
+                  [(ngModel)]="
+                    configurationForm.configuration_name
+                  "
+
+                  placeholder="Frigo positif"
+                >
+
+              </div>
+
+
+              <div>
+
+                <label>
+                  Quantity
+                </label>
+
+                <input
+                  type="number"
+
+                  min="1"
+
+                  [(ngModel)]="
+                    configurationForm.quantity
+                  "
+                >
+
+              </div>
+
+
+              <div>
+
+                <label>
+                  Required
+                </label>
+
+                <select
+                  [(ngModel)]="
+                    configurationForm.is_required
+                  "
+                >
+
+                  <option
+                    [ngValue]="1"
+                  >
+                    Yes
+                  </option>
+
+                  <option
+                    [ngValue]="0"
+                  >
+                    No
+                  </option>
+
+                </select>
+
+              </div>
+
+
+              <div class="full-width">
+
+                <label>
+                  Details
+                </label>
+
+                <textarea
+                  [(ngModel)]="
+                    configurationForm.details
+                  "
+
+                  placeholder="Configuration details..."
+                ></textarea>
+
+              </div>
+
+
+            </div>
+
+
+            <div class="form-actions">
+
+
+              <button
+                class="secondary-btn"
+
+                (click)="
+                  cancelConfigurationForm()
+                "
+              >
+                Cancel
+              </button>
+
+
+              <button
+                class="primary-btn"
+
+                (click)="saveConfiguration()"
+              >
+                Save
+              </button>
+
+
+            </div>
+
+
+          </div>
+
+
+          <!-- CONFIGURATION LIST -->
+
+          <div
+            class="configuration-item"
+
+            *ngFor="
+              let configuration of configurations
+            "
+          >
+
+
+            <div>
+
+              <strong>
+
+                {{
+                  configuration.configuration_name
+                }}
+
+              </strong>
+
+
+              <small>
+
+                {{
+                  configuration.configuration_type
+                }}
+
+                · Quantity:
+
+                {{
+                  configuration.quantity
+                }}
+
+                ·
+
+                {{
+                  configuration.is_required === 1
+                    ? 'Required'
+                    : 'Optional'
+                }}
+
+              </small>
+
+
+              <p>
+
+                {{ configuration.details }}
+
+              </p>
+
+            </div>
+
+
+            <button
+              class="delete-btn"
+
+              (click)="
+                deleteConfiguration(configuration)
+              "
+            >
+              Delete
+            </button>
+
+
+          </div>
+
+
+          <div
+            class="empty"
+
+            *ngIf="
+              configurations.length === 0
+            "
+          >
+
+            No configurations for this section.
+
+          </div>
+
+
+        </div>
+
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

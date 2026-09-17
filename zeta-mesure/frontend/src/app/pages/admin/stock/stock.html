@@ -1,0 +1,742 @@
+<div class="stock-page">
+
+  <!-- ================================================= -->
+  <!-- HEADER -->
+  <!-- ================================================= -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>Stock Management</h1>
+
+      <p>
+        Manage warehouse stock and stock movements.
+      </p>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        class="btn btn-primary"
+        type="button"
+        (click)="openInitializeModal()"
+      >
+        + Add Stock
+      </button>
+
+      <button
+        class="btn btn-secondary"
+        type="button"
+        (click)="refresh()"
+      >
+        ↻ Refresh
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- SUCCESS -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="successMessage"
+    class="alert alert-success"
+  >
+    ✓ {{ successMessage }}
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- ERROR -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="errorMessage"
+    class="alert alert-error"
+  >
+    ⚠ {{ errorMessage }}
+
+    <button
+      type="button"
+      class="alert-close"
+      (click)="errorMessage = ''"
+    >
+      ×
+    </button>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- TABS -->
+  <!-- ================================================= -->
+
+  <div class="tabs">
+
+    <button
+      type="button"
+      [class.active]="activeTab === 'stock'"
+      (click)="activeTab = 'stock'"
+    >
+      Current Stock
+    </button>
+
+    <button
+      type="button"
+      [class.active]="activeTab === 'movements'"
+      (click)="activeTab = 'movements'"
+    >
+      Movement History
+    </button>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- CURRENT STOCK -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="activeTab === 'stock'"
+    class="table-container"
+  >
+
+    <div
+      *ngIf="loading && stocks.length === 0"
+      class="loading"
+    >
+      Loading stock...
+    </div>
+
+
+    <table
+      *ngIf="!loading || stocks.length > 0"
+      class="data-table"
+    >
+
+      <thead>
+
+        <tr>
+
+          <th>Section</th>
+
+          <th>Product</th>
+
+          <th>Quantity</th>
+
+          <th>Last Update</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let stock of stocks"
+        >
+
+          <td>
+
+            <strong>
+              {{ stock.section_code || '-' }}
+            </strong>
+
+            <small>
+              {{ stock.section_name || '' }}
+            </small>
+
+          </td>
+
+
+          <td>
+
+            <strong>
+              {{ stock.product_code || '-' }}
+            </strong>
+
+            <small>
+              {{ stock.product_name || '' }}
+            </small>
+
+          </td>
+
+
+          <td>
+
+            <span
+              [class]="
+                'stock-quantity ' +
+                getStockClass(stock.quantity)
+              "
+            >
+
+              {{ stock.quantity | number:'1.0-3' }}
+
+              {{ stock.unit }}
+
+            </span>
+
+          </td>
+
+
+          <td>
+
+            {{ formatDate(stock.updated_at) }}
+
+          </td>
+
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="btn btn-success"
+                (click)="
+                  openMovement(
+                    stock,
+                    'ALIMENTATION'
+                  )
+                "
+              >
+                + Alimentation
+              </button>
+
+
+              <button
+                type="button"
+                class="btn btn-danger"
+                (click)="
+                  openMovement(
+                    stock,
+                    'LIQUIDATION'
+                  )
+                "
+              >
+                − Liquidation
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+
+        <tr *ngIf="stocks.length === 0 && !loading">
+
+          <td
+            colspan="5"
+            class="empty-state"
+          >
+            No stock has been initialized yet.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- MOVEMENT HISTORY -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="activeTab === 'movements'"
+    class="table-container"
+  >
+
+    <div
+      *ngIf="movementLoading && movements.length === 0"
+      class="loading"
+    >
+      Loading movement history...
+    </div>
+
+
+    <table
+      *ngIf="
+        !movementLoading ||
+        movements.length > 0
+      "
+      class="data-table"
+    >
+
+      <thead>
+
+        <tr>
+
+          <th>Date</th>
+
+          <th>Type</th>
+
+          <th>Section</th>
+
+          <th>Product</th>
+
+          <th>Quantity</th>
+
+          <th>Reason</th>
+
+          <th>User</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="
+            let movement of movements
+          "
+        >
+
+          <td>
+
+            {{ formatDate(
+              movement.created_at
+            ) }}
+
+          </td>
+
+
+          <td>
+
+            <span
+              class="movement-badge"
+              [class.alimentation]="
+                movement.movement_type ===
+                'ALIMENTATION'
+              "
+              [class.liquidation]="
+                movement.movement_type ===
+                'LIQUIDATION'
+              "
+            >
+
+              {{ movement.movement_type }}
+
+            </span>
+
+          </td>
+
+
+          <td>
+
+            {{ movement.section_code || '-' }}
+
+            <small>
+              {{ movement.section_name || '' }}
+            </small>
+
+          </td>
+
+
+          <td>
+
+            {{ movement.product_code || '-' }}
+
+            <small>
+              {{ movement.product_name || '' }}
+            </small>
+
+          </td>
+
+
+          <td>
+
+            {{ movement.quantity | number:'1.0-3' }}
+
+          </td>
+
+
+          <td>
+
+            {{ movement.reason || '-' }}
+
+          </td>
+
+
+          <td>
+
+            {{ movement.user_name || '-' }}
+
+          </td>
+
+        </tr>
+
+
+        <tr
+          *ngIf="
+            movements.length === 0 &&
+            !movementLoading
+          "
+        >
+
+          <td
+            colspan="7"
+            class="empty-state"
+          >
+
+            No stock movements recorded.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- INITIALIZE STOCK MODAL -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="showInitializeModal"
+    class="modal-overlay"
+  >
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2>Initialize New Stock</h2>
+
+          <p>
+            Create initial stock for a section and product.
+          </p>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="modal-close"
+          (click)="closeInitializeModal()"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <!-- SECTION -->
+
+        <div class="form-group">
+
+          <label>
+            Section
+          </label>
+
+          <select
+            [(ngModel)]="initializeSectionId"
+          >
+
+            <option
+              [ngValue]="null"
+            >
+              Select a section
+            </option>
+
+            <option
+              *ngFor="
+                let section of sections
+              "
+              [ngValue]="section.section_id"
+            >
+
+              {{ section.code }}
+              -
+              {{ section.name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- PRODUCT -->
+
+        <div class="form-group">
+
+          <label>
+            Product
+          </label>
+
+          <select
+            [(ngModel)]="initializeProductId"
+          >
+
+            <option
+              [ngValue]="null"
+            >
+              Select a product
+            </option>
+
+            <option
+              *ngFor="
+                let product of products
+              "
+              [ngValue]="product.product_id"
+            >
+
+              {{ product.code }}
+              -
+              {{ product.name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- QUANTITY -->
+
+        <div class="form-group">
+
+          <label>
+            Initial Quantity
+          </label>
+
+          <input
+            type="number"
+            min="0"
+            step="0.001"
+            [(ngModel)]="initializeQuantity"
+            placeholder="Enter quantity"
+          />
+
+
+          <small
+            *ngIf="initializeProductId"
+          >
+
+            Unit:
+            {{
+              products.find(
+                p =>
+                  p.product_id ===
+                  initializeProductId
+              )?.unit || '-'
+            }}
+
+          </small>
+
+        </div>
+
+      </div>
+
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeInitializeModal()"
+          [disabled]="initializeLoading"
+        >
+          Cancel
+        </button>
+
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="submitInitializeStock()"
+          [disabled]="initializeLoading"
+        >
+
+          <span
+            *ngIf="!initializeLoading"
+          >
+            Initialize Stock
+          </span>
+
+          <span
+            *ngIf="initializeLoading"
+          >
+            Initializing...
+          </span>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- MOVEMENT MODAL -->
+  <!-- ================================================= -->
+
+  <div
+    *ngIf="showMovementModal"
+    class="modal-overlay"
+  >
+
+    <div class="modal">
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2>
+
+            {{
+              movementType === 'ALIMENTATION'
+                ? 'Stock Alimentation'
+                : 'Stock Liquidation'
+            }}
+
+          </h2>
+
+          <p
+            *ngIf="selectedStock"
+          >
+
+            {{ selectedStock.section_code }}
+            -
+            {{ selectedStock.product_name }}
+
+          </p>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="modal-close"
+          (click)="closeMovement()"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <div
+          *ngIf="selectedStock"
+          class="stock-info"
+        >
+
+          <span>
+            Current quantity
+          </span>
+
+          <strong>
+
+            {{
+              selectedStock.quantity
+              | number:'1.0-3'
+            }}
+
+            {{ selectedStock.unit }}
+
+          </strong>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            Quantity
+          </label>
+
+          <input
+            type="number"
+            min="0.001"
+            step="0.001"
+            [(ngModel)]="movementQuantity"
+            placeholder="Enter quantity"
+          />
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label>
+            Reason
+          </label>
+
+          <textarea
+            [(ngModel)]="movementReason"
+            rows="3"
+            placeholder="Optional reason"
+          ></textarea>
+
+        </div>
+
+      </div>
+
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeMovement()"
+          [disabled]="loading"
+        >
+          Cancel
+        </button>
+
+
+        <button
+          type="button"
+          [class]="
+            movementType === 'ALIMENTATION'
+              ? 'btn btn-success'
+              : 'btn btn-danger'
+          "
+          (click)="submitMovement()"
+          [disabled]="loading"
+        >
+
+          {{
+            movementType === 'ALIMENTATION'
+              ? '+ Add Quantity'
+              : '− Remove Quantity'
+          }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

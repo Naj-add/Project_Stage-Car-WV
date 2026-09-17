@@ -1,0 +1,276 @@
+<div class="reconciliation-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <div class="title-row">
+        <div class="title-icon">⚖</div>
+
+        <div>
+          <h1>Reconciliation</h1>
+          <p>
+            History of operation weight reconciliation results.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <button
+      class="refresh-button"
+      (click)="refresh()"
+      [disabled]="loading">
+
+      ↻
+      {{ loading ? 'Refreshing...' : 'Refresh' }}
+
+    </button>
+  </div>
+
+
+  <!-- ERROR -->
+  <div
+    class="error-card"
+    *ngIf="errorMessage">
+
+    <div class="error-icon">!</div>
+
+    <div>
+      <h3>Unable to load reconciliations</h3>
+      <p>{{ errorMessage }}</p>
+    </div>
+
+  </div>
+
+
+  <!-- LOADING -->
+  <div
+    class="loading-card"
+    *ngIf="loading">
+
+    <div class="spinner"></div>
+
+    <p>Loading reconciliation history...</p>
+
+  </div>
+
+
+  <!-- EMPTY -->
+  <div
+    class="empty-card"
+    *ngIf="
+      !loading &&
+      !errorMessage &&
+      reconciliations.length === 0
+    ">
+
+    <div class="empty-icon">⚖</div>
+
+    <h3>No reconciliation results</h3>
+
+    <p>
+      No completed operation has been reconciled yet.
+    </p>
+
+  </div>
+
+
+  <!-- HISTORY -->
+  <div
+    class="history-card"
+    *ngIf="
+      !loading &&
+      reconciliations.length > 0
+    ">
+
+    <div class="history-header">
+
+      <div>
+        <h2>Reconciliation History</h2>
+
+        <p>
+          {{ reconciliations.length }}
+          reconciliation
+          {{ reconciliations.length === 1 ? 'record' : 'records' }}
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="table-wrapper">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Reconciliation</th>
+            <th>Operation</th>
+            <th>Expected</th>
+            <th>Actual</th>
+            <th>Difference</th>
+            <th>Threshold</th>
+            <th>Result</th>
+            <th>Alert</th>
+          </tr>
+        </thead>
+
+
+        <tbody>
+
+          <tr
+            *ngFor="
+              let reconciliation
+              of reconciliations
+            ">
+
+            <!-- RECONCILIATION ID -->
+            <td>
+              <span class="id-badge">
+                #{{ reconciliation.reconciliation_id }}
+              </span>
+            </td>
+
+
+            <!-- OPERATION -->
+            <td>
+              <span class="operation-id">
+                Operation #{{ reconciliation.operation_id }}
+              </span>
+            </td>
+
+
+            <!-- EXPECTED -->
+            <td>
+              <strong>
+                {{ reconciliation.expected_weight | number:'1.0-3' }}
+              </strong>
+              <span class="unit">kg</span>
+            </td>
+
+
+            <!-- ACTUAL -->
+            <td>
+              <strong>
+                {{ reconciliation.weighed_weight | number:'1.0-3' }}
+              </strong>
+              <span class="unit">kg</span>
+            </td>
+
+
+            <!-- DIFFERENCE -->
+            <td>
+
+              <span
+                class="difference"
+                [class.difference-positive]="
+                  reconciliation.difference > 0
+                "
+                [class.difference-negative]="
+                  reconciliation.difference < 0
+                "
+                [class.difference-zero]="
+                  reconciliation.difference === 0
+                ">
+
+                {{ reconciliation.difference > 0 ? '+' : '' }}
+                {{ reconciliation.difference | number:'1.0-3' }}
+                kg
+
+              </span>
+
+            </td>
+
+
+            <!-- THRESHOLD -->
+            <td>
+
+              {{ reconciliation.applied_threshold
+                | number:'1.0-3' }}
+
+              <span class="unit">kg</span>
+
+            </td>
+
+
+            <!-- RESULT -->
+            <td>
+
+              <span
+                class="status-badge"
+                [class.status-ok]="
+                  isOk(reconciliation)
+                "
+                [class.status-discrepancy]="
+                  isDiscrepancy(reconciliation)
+                ">
+
+                <span class="status-dot"></span>
+
+                {{ reconciliation.status }}
+
+              </span>
+
+            </td>
+
+
+            <!-- ALERT -->
+            <td>
+
+              <span
+                *ngIf="isDiscrepancy(reconciliation)"
+                class="alert-badge">
+
+                ⚠ Alert generated
+
+              </span>
+
+              <span
+                *ngIf="isOk(reconciliation)"
+                class="no-alert-badge">
+
+                ✓ No alert
+
+              </span>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+  <!-- EXPLANATION -->
+  <div
+    class="info-card"
+    *ngIf="
+      !loading &&
+      !errorMessage &&
+      reconciliations.length > 0
+    ">
+
+    <div class="info-icon">i</div>
+
+    <div>
+
+      <strong>How reconciliation works</strong>
+
+      <p>
+        The actual weighed quantity is compared with the
+        expected quantity using the threshold configured
+        by the administrator. If the difference exceeds
+        the allowed threshold, the operation is marked
+        as a discrepancy and an alert is automatically
+        created for the Back Office.
+      </p>
+
+    </div>
+
+  </div>
+
+</div>

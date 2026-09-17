@@ -1,0 +1,730 @@
+<div class="dashboard-page">
+
+    <!-- ================================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ================================================= -->
+
+    <div class="page-header">
+
+        <div>
+            <h1>Administration Dashboard</h1>
+
+            <p>
+                Overview of the ZETA-MESURE warehouse management system.
+            </p>
+        </div>
+
+        <button
+            class="btn-refresh"
+            type="button"
+            (click)="refreshDashboard()">
+
+            ↻ Refresh
+
+        </button>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- ERROR MESSAGE -->
+    <!-- ================================================= -->
+
+    <div
+        class="alert error"
+        *ngIf="errorMessage">
+
+        {{ errorMessage }}
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- LOADING -->
+    <!-- ================================================= -->
+
+    <div
+        class="loading"
+        *ngIf="loading">
+
+        <div class="loading-spinner"></div>
+
+        <span>Loading dashboard...</span>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- DASHBOARD CONTENT -->
+    <!-- ================================================= -->
+
+    <div *ngIf="!loading">
+
+        <!-- ================================================= -->
+        <!-- OVERVIEW CARDS -->
+        <!-- ================================================= -->
+
+        <div class="stats-grid">
+
+            <!-- USERS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon blue">
+                    👤
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Total Users
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalUsers }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        {{ activeUsers }} active
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- CLIENTS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon purple">
+                    👥
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Total Clients
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalClients }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        Registered clients
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- VEHICLES -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon orange">
+                    🚛
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Total Vehicles
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalVehicles }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        Registered vehicles
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- SECTIONS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon green">
+                    ▦
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Warehouse Sections
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalSections }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        {{ activeSections }} active
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- PRODUCTS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon cyan">
+                    🏷
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Products
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalProducts }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        Registered products
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- STOCK -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon red">
+                    📦
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Current Stock
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalStockQuantity | number:'1.0-3' }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        kg across {{ stockItemCount }} stock records
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- MAIN CONTENT GRID -->
+        <!-- ================================================= -->
+
+        <div class="content-grid">
+
+            <!-- ================================================= -->
+            <!-- SYSTEM STATUS -->
+            <!-- ================================================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>System Overview</h2>
+
+                        <p>
+                            Current configuration of the warehouse system.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="overview-list">
+
+                    <!-- USERS -->
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                👤
+                            </span>
+
+                            <div>
+                                <strong>Users</strong>
+                                <span>
+                                    {{ activeUsers }} active /
+                                    {{ inactiveUsers }} inactive
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ totalUsers }}
+                        </strong>
+
+                    </div>
+
+                    <!-- CLIENTS -->
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                👥
+                            </span>
+
+                            <div>
+                                <strong>Clients</strong>
+                                <span>
+                                    Registered clients
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ totalClients }}
+                        </strong>
+
+                    </div>
+
+                    <!-- VEHICLES -->
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                🚛
+                            </span>
+
+                            <div>
+                                <strong>Vehicles</strong>
+                                <span>
+                                    Registered vehicles
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ totalVehicles }}
+                        </strong>
+
+                    </div>
+
+                    <!-- SECTIONS -->
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                ▦
+                            </span>
+
+                            <div>
+                                <strong>Sections</strong>
+                                <span>
+                                    {{ activeSections }} active /
+                                    {{ inactiveSections }} inactive
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ totalSections }}
+                        </strong>
+
+                    </div>
+
+                    <!-- PRODUCTS -->
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                🏷
+                            </span>
+
+                            <div>
+                                <strong>Products</strong>
+                                <span>
+                                    Available merchandise
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ totalProducts }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ================================================= -->
+            <!-- STOCK SUMMARY -->
+            <!-- ================================================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Stock Overview</h2>
+
+                        <p>
+                            Current quantities recorded in the warehouse.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="stock-summary">
+
+                    <div class="stock-total">
+
+                        <span>
+                            Total quantity
+                        </span>
+
+                        <strong>
+                            {{ totalStockQuantity | number:'1.0-3' }}
+                            <small>kg</small>
+                        </strong>
+
+                    </div>
+
+                    <div class="stock-count">
+
+                        <div>
+                            <span>
+                                Stock records
+                            </span>
+
+                            <strong>
+                                {{ stockItemCount }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>
+                                Low stock
+                            </span>
+
+                            <strong class="low-stock-number">
+                                {{ lowStockItems.length }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- LOW STOCK -->
+
+                <div
+                    class="low-stock-section"
+                    *ngIf="lowStockItems.length > 0">
+
+                    <h3>
+                        Low Stock Items
+                    </h3>
+
+                    <div
+                        class="stock-item"
+                        *ngFor="let stock of lowStockItems">
+
+                        <div>
+
+                            <strong>
+                                {{ stock.product_name || 'Unknown product' }}
+                            </strong>
+
+                            <span>
+                                {{ stock.section_name || stock.section_code || 'Unknown section' }}
+                            </span>
+
+                        </div>
+
+                        <strong class="stock-quantity">
+                            {{ stock.quantity | number:'1.0-3' }}
+                            {{ stock.unit }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div
+                    class="no-low-stock"
+                    *ngIf="lowStockItems.length === 0">
+
+                    ✓ No low-stock items detected.
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- RECENT STOCK MOVEMENTS -->
+        <!-- ================================================= -->
+
+        <div class="card movements-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Recent Stock Movements</h2>
+
+                    <p>
+                        Latest stock supply and withdrawal operations.
+                    </p>
+                </div>
+
+            </div>
+
+            <div
+                class="movement-list"
+                *ngIf="recentMovements.length > 0">
+
+                <div
+                    class="movement-row"
+                    *ngFor="let movement of recentMovements">
+
+                    <div
+                        class="movement-icon"
+                        [class]="getMovementClass(movement.movement_type)">
+
+                        {{ movement.movement_type === 'ALIMENTATION' ? '↓' : '↑' }}
+
+                    </div>
+
+                    <div class="movement-info">
+
+                        <strong>
+                            {{ getMovementLabel(movement.movement_type) }}
+                        </strong>
+
+                        <span>
+                            {{ movement.product_name || 'Unknown product' }}
+                            —
+                            {{ movement.section_name || movement.section_code || 'Unknown section' }}
+                        </span>
+
+                    </div>
+
+                    <div class="movement-quantity">
+
+                        <strong>
+                            {{ movement.quantity | number:'1.0-3' }}
+                        </strong>
+
+                        <span>
+                            kg
+                        </span>
+
+                    </div>
+
+                    <div class="movement-date">
+
+                        {{ movement.created_at | date:'medium' }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div
+                class="empty"
+                *ngIf="recentMovements.length === 0">
+
+                <div class="empty-icon">
+                    📦
+                </div>
+
+                <strong>
+                    No stock movements found
+                </strong>
+
+                <span>
+                    Stock movements will appear here when recorded.
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- ADMINISTRATION AREAS -->
+        <!-- ================================================= -->
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Administration Areas</h2>
+
+                    <p>
+                        Main configuration areas available to the administrator.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="areas-grid">
+
+                <a
+                    class="area-item"
+                    routerLink="/admin/users">
+
+                    <span class="area-icon">
+                        👤
+                    </span>
+
+                    <div>
+                        <strong>User Management</strong>
+                        <span>
+                            Manage users and roles.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/admin/clients">
+
+                    <span class="area-icon">
+                        👥
+                    </span>
+
+                    <div>
+                        <strong>Clients</strong>
+                        <span>
+                            Manage client information.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/admin/vehicles">
+
+                    <span class="area-icon">
+                        🚛
+                    </span>
+
+                    <div>
+                        <strong>Vehicles</strong>
+                        <span>
+                            Manage warehouse vehicles.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/admin/sections">
+
+                    <span class="area-icon">
+                        ▦
+                    </span>
+
+                    <div>
+                        <strong>Sections</strong>
+                        <span>
+                            Manage sections and configurations.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/admin/products">
+
+                    <span class="area-icon">
+                        🏷
+                    </span>
+
+                    <div>
+                        <strong>Products</strong>
+                        <span>
+                            Manage warehouse products.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/admin/stock">
+
+                    <span class="area-icon">
+                        📦
+                    </span>
+
+                    <div>
+                        <strong>Stock</strong>
+                        <span>
+                            Monitor and manage warehouse stock.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

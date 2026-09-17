@@ -1,0 +1,501 @@
+<div class="details-page">
+
+  <!-- LOADING -->
+
+  <div class="loading-card" *ngIf="loading">
+    <div class="spinner"></div>
+    <strong>Loading command details...</strong>
+    <span>Please wait.</span>
+  </div>
+
+
+  <!-- ERROR -->
+
+  <div class="error-card" *ngIf="!loading && errorMessage">
+    <div class="error-icon">⚠</div>
+
+    <strong>Unable to load command</strong>
+
+    <span>{{ errorMessage }}</span>
+
+    <button
+      type="button"
+      class="primary-btn"
+      (click)="loadTracking()">
+      Retry
+    </button>
+  </div>
+
+
+  <!-- CONTENT -->
+
+  <div
+    class="content"
+    *ngIf="!loading && tracking">
+
+    <!-- HEADER -->
+
+    <div class="page-header">
+
+      <div>
+
+        <a
+          routerLink="/client/commands"
+          class="back-link">
+          ← Back to my commands
+        </a>
+
+        <h1>
+          Command #{{ tracking.command.command_id }}
+        </h1>
+
+        <p>
+          Track your merchandise command and weighing results.
+        </p>
+
+      </div>
+
+      <div
+        class="status-badge"
+        [ngClass]="getStatusClass(tracking.command.status)">
+
+        {{ tracking.command.status }}
+
+      </div>
+
+    </div>
+
+
+    <!-- COMMAND SUMMARY -->
+
+    <div class="summary-grid">
+
+      <div class="summary-card">
+
+        <span class="summary-label">
+          Operation
+        </span>
+
+        <strong>
+          {{ tracking.command.operation_type }}
+        </strong>
+
+      </div>
+
+
+      <div class="summary-card">
+
+        <span class="summary-label">
+          Created
+        </span>
+
+        <strong>
+          {{ tracking.command.created_at | date:'medium' }}
+        </strong>
+
+      </div>
+
+
+      <div class="summary-card">
+
+        <span class="summary-label">
+          Operation
+        </span>
+
+        <strong>
+          {{
+            tracking.operation
+              ? '#' + tracking.operation.operation_id
+              : 'Not prepared'
+          }}
+        </strong>
+
+      </div>
+
+
+      <div class="summary-card">
+
+        <span class="summary-label">
+          Vehicle
+        </span>
+
+        <strong>
+
+          {{
+            tracking.operation?.vehicle?.registration_number
+              || 'Not assigned'
+          }}
+
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <!-- PRODUCTS -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <div>
+          <h2>Products</h2>
+
+          <p>
+            Merchandise included in this command.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="product-list">
+
+        <div
+          class="product-row"
+          *ngFor="let product of tracking.products">
+
+          <div class="product-icon">
+            📦
+          </div>
+
+          <div class="product-info">
+
+            <strong>
+              {{ product.product_name }}
+            </strong>
+
+            <span>
+              {{ product.product_code }}
+            </span>
+
+          </div>
+
+          <div class="product-weight">
+
+            {{ product.expected_weight | number:'1.0-3' }}
+
+            <span>kg expected</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- VEHICLE -->
+
+    <div
+      class="card"
+      *ngIf="tracking.operation">
+
+      <div class="card-header">
+
+        <div>
+          <h2>Vehicle</h2>
+
+          <p>
+            Transport information.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="vehicle-grid">
+
+        <div>
+          <span>Registration</span>
+
+          <strong>
+            {{
+              tracking.operation.vehicle.registration_number
+              || '—'
+            }}
+          </strong>
+        </div>
+
+
+        <div>
+          <span>Type</span>
+
+          <strong>
+            {{
+              tracking.operation.vehicle.vehicle_type
+              || '—'
+            }}
+          </strong>
+        </div>
+
+
+        <div>
+          <span>Driver</span>
+
+          <strong>
+            {{
+              tracking.operation.vehicle.driver_name
+              || '—'
+            }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- WEIGHINGS -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <div>
+          <h2>Weighing results</h2>
+
+          <p>
+            Actual merchandise weights recorded by the system.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div
+        class="empty-small"
+        *ngIf="tracking.weighings.length === 0">
+
+        No weighing has been recorded yet.
+
+      </div>
+
+
+      <div
+        class="weighing-list"
+        *ngIf="tracking.weighings.length > 0">
+
+        <div
+          class="weighing-row"
+          *ngFor="let weighing of tracking.weighings">
+
+          <div>
+
+            <strong>
+              {{ weighing.section_code }}
+            </strong>
+
+            <span>
+              {{ weighing.section_name }}
+            </span>
+
+          </div>
+
+
+          <div class="weight-result">
+
+            {{ weighing.weight | number:'1.0-3' }}
+
+            <span>kg</span>
+
+          </div>
+
+
+          <span
+            class="valid-badge"
+            [class.invalid]="!weighing.is_valid">
+
+            {{
+              weighing.is_valid
+                ? 'VALID'
+                : 'INVALID'
+            }}
+
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- RECONCILIATION -->
+
+    <div
+      class="card reconciliation-card"
+      *ngIf="tracking.reconciliation">
+
+      <div class="card-header">
+
+        <div>
+          <h2>Reconciliation</h2>
+
+          <p>
+            Comparison between expected and actual weight.
+          </p>
+        </div>
+
+        <div
+          class="reconciliation-status"
+          [class.ok]="
+            tracking.reconciliation.status === 'OK'
+          "
+          [class.discrepancy]="isDiscrepancy()">
+
+          {{
+            tracking.reconciliation.status === 'OK'
+              ? '✓ OK'
+              : '⚠ DISCREPANCY'
+          }}
+
+        </div>
+
+      </div>
+
+
+      <div class="reconciliation-grid">
+
+        <div>
+          <span>Expected weight</span>
+
+          <strong>
+            {{
+              tracking.reconciliation.expected_weight
+              | number:'1.0-3'
+            }}
+            kg
+          </strong>
+        </div>
+
+
+        <div>
+          <span>Actual weight</span>
+
+          <strong>
+            {{
+              tracking.reconciliation.weighed_weight
+              | number:'1.0-3'
+            }}
+            kg
+          </strong>
+        </div>
+
+
+        <div>
+          <span>Difference</span>
+
+          <strong>
+            {{ getDifferenceLabel() }} kg
+          </strong>
+        </div>
+
+
+        <div>
+          <span>Allowed threshold</span>
+
+          <strong>
+            {{
+              tracking.reconciliation.applied_threshold
+              | number:'1.0-3'
+            }}
+            kg
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ALERT -->
+
+    <div
+      class="alert-card"
+      *ngIf="tracking.alert">
+
+      <div class="alert-icon">
+        ⚠
+      </div>
+
+      <div class="alert-content">
+
+        <strong>
+          Weight discrepancy detected
+        </strong>
+
+        <span>
+          Alert:
+          {{ tracking.alert.alert_type }}
+        </span>
+
+        <span>
+          Status:
+          {{ tracking.alert.status }}
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- HISTORY -->
+
+    <div class="card">
+
+      <div class="card-header">
+
+        <div>
+          <h2>History</h2>
+
+          <p>
+            Activity recorded for this command.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div
+        class="empty-small"
+        *ngIf="tracking.events.length === 0">
+
+        No activity recorded yet.
+
+      </div>
+
+
+      <div
+        class="timeline"
+        *ngIf="tracking.events.length > 0">
+
+        <div
+          class="timeline-item"
+          *ngFor="let event of tracking.events">
+
+          <div class="timeline-dot"></div>
+
+          <div class="timeline-content">
+
+            <strong>
+              {{ event.event_type }}
+            </strong>
+
+            <span>
+              {{ event.created_at | date:'medium' }}
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

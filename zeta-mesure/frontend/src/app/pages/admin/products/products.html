@@ -1,0 +1,472 @@
+<div class="products-page">
+
+  <!-- ================================================= -->
+  <!-- PAGE HEADER -->
+  <!-- ================================================= -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>Product Management</h1>
+
+      <p>
+        Manage the warehouse product catalogue.
+      </p>
+
+    </div>
+
+
+    <button
+      class="btn-primary"
+      (click)="openCreateForm()">
+
+      + Add Product
+
+    </button>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- SUCCESS MESSAGE -->
+  <!-- ================================================= -->
+
+  <div
+    class="alert success"
+    *ngIf="successMessage">
+
+    {{ successMessage }}
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- ERROR MESSAGE -->
+  <!-- ================================================= -->
+
+  <div
+    class="alert error"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- CREATE PRODUCT FORM -->
+  <!-- ================================================= -->
+
+  <div
+    class="form-card"
+    *ngIf="showCreateForm">
+
+    <div class="form-header">
+
+      <div>
+
+        <h2>Create Product</h2>
+
+        <p>
+          Add a new product to the catalogue.
+        </p>
+
+      </div>
+
+
+      <button
+        class="close-button"
+        (click)="closeCreateForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- CODE -->
+
+      <div class="form-group">
+
+        <label>Product Code</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newProduct.code"
+          placeholder="Example: PDT001">
+
+      </div>
+
+
+      <!-- NAME -->
+
+      <div class="form-group">
+
+        <label>Product Name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newProduct.name"
+          placeholder="Example: Pommes de terre">
+
+      </div>
+
+
+      <!-- UNIT -->
+
+      <div class="form-group">
+
+        <label>Unit</label>
+
+        <select
+          [(ngModel)]="newProduct.unit">
+
+          <option value="KG">
+            Kilogram (KG)
+          </option>
+
+          <option value="T">
+            Tonne (T)
+          </option>
+
+          <option value="UNIT">
+            Unit
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- DESCRIPTION -->
+
+      <div class="form-group">
+
+        <label>Description</label>
+
+        <input
+          type="text"
+          [(ngModel)]="newProduct.description"
+          placeholder="Product description">
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeCreateForm()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        class="btn-primary"
+        [disabled]="saving"
+        (click)="createProduct()">
+
+        {{ saving ? 'Creating...' : 'Create Product' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- EDIT PRODUCT FORM -->
+  <!-- ================================================= -->
+
+  <div
+    class="form-card"
+    *ngIf="showEditForm && selectedProduct">
+
+    <div class="form-header">
+
+      <div>
+
+        <h2>Edit Product</h2>
+
+        <p class="edit-subtitle">
+
+          Editing:
+          {{ selectedProduct.name }}
+
+        </p>
+
+      </div>
+
+
+      <button
+        class="close-button"
+        (click)="closeEditForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- CODE -->
+
+      <div class="form-group">
+
+        <label>Product Code</label>
+
+        <input
+          type="text"
+          [(ngModel)]="editProduct.code"
+          placeholder="Product code">
+
+      </div>
+
+
+      <!-- NAME -->
+
+      <div class="form-group">
+
+        <label>Product Name</label>
+
+        <input
+          type="text"
+          [(ngModel)]="editProduct.name"
+          placeholder="Product name">
+
+      </div>
+
+
+      <!-- UNIT -->
+
+      <div class="form-group">
+
+        <label>Unit</label>
+
+        <select
+          [(ngModel)]="editProduct.unit">
+
+          <option value="KG">
+            Kilogram (KG)
+          </option>
+
+          <option value="T">
+            Tonne (T)
+          </option>
+
+          <option value="UNIT">
+            Unit
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- DESCRIPTION -->
+
+      <div class="form-group">
+
+        <label>Description</label>
+
+        <input
+          type="text"
+          [(ngModel)]="editProduct.description"
+          placeholder="Product description">
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeEditForm()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        class="btn-primary"
+        [disabled]="saving"
+        (click)="updateProduct()">
+
+        {{ saving ? 'Updating...' : 'Update Product' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- LOADING -->
+  <!-- ================================================= -->
+
+  <div
+    class="loading"
+    *ngIf="loading">
+
+    Loading products...
+
+  </div>
+
+
+  <!-- ================================================= -->
+  <!-- PRODUCTS TABLE -->
+  <!-- ================================================= -->
+
+  <div
+    class="table-card"
+    *ngIf="!loading">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+
+          <th>Code</th>
+
+          <th>Product Name</th>
+
+          <th>Description</th>
+
+          <th>Unit</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let product of products">
+
+          <!-- ID -->
+
+          <td>
+            {{ product.product_id }}
+          </td>
+
+
+          <!-- CODE -->
+
+          <td>
+
+            <span class="code-badge">
+
+              {{ product.code }}
+
+            </span>
+
+          </td>
+
+
+          <!-- NAME -->
+
+          <td>
+
+            <strong>
+              {{ product.name }}
+            </strong>
+
+          </td>
+
+
+          <!-- DESCRIPTION -->
+
+          <td>
+
+            {{ product.description || '-' }}
+
+          </td>
+
+
+          <!-- UNIT -->
+
+          <td>
+
+            <span class="unit-badge">
+
+              {{ product.unit }}
+
+            </span>
+
+          </td>
+
+
+          <!-- ACTIONS -->
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                class="btn-edit"
+                (click)="openEditForm(product)">
+
+                Edit
+
+              </button>
+
+
+              <button
+                class="btn-delete"
+                [disabled]="saving"
+                (click)="deleteProduct(product)">
+
+                Delete
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+
+        <!-- EMPTY -->
+
+        <tr
+          *ngIf="products.length === 0">
+
+          <td
+            colspan="6"
+            class="empty">
+
+            No products found.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

@@ -1,0 +1,85 @@
+<div class="client-layout">
+
+  <aside class="sidebar">
+
+    <div class="logo">
+      <h1>ZETA-MESURE</h1>
+      <span>Warehouse Management</span>
+    </div>
+
+    <div class="role-label">
+      CLIENT
+    </div>
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/client/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+      >
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a
+        routerLink="/client/commands"
+        routerLinkActive="active"
+      >
+        <span class="icon">📋</span>
+        My Commands
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+      <button
+        class="logout-button"
+        (click)="logout()"
+      >
+        <span class="icon">↪</span>
+        Logout
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <main class="main-area">
+
+    <header class="topbar">
+
+      <div>
+        <span class="system-title">
+          Client Portal
+        </span>
+      </div>
+
+      <div class="user-info">
+
+        <div class="avatar">
+          C
+        </div>
+
+        <div class="user-details">
+          <strong>Client</strong>
+          <span>Command Management</span>
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <section class="page-content">
+
+      <router-outlet></router-outlet>
+
+    </section>
+
+  </main>
+
+</div>

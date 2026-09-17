@@ -1,0 +1,303 @@
+<div class="operations-page">
+
+  <div class="page-header">
+
+    <div>
+      <h1>Assigned Operations</h1>
+
+      <p>
+        Operations assigned to you by Dispatch
+      </p>
+    </div>
+
+    <button
+      class="refresh-button"
+      (click)="loadOperations()">
+      ↻ Refresh
+    </button>
+
+  </div>
+
+
+  <div
+    *ngIf="loading"
+    class="loading">
+
+    Loading assigned operations...
+
+  </div>
+
+
+  <div
+    *ngIf="errorMessage"
+    class="error-message">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <div
+    *ngIf="
+      !loading &&
+      !errorMessage &&
+      operations.length === 0
+    "
+    class="empty-state">
+
+    <div class="empty-icon">
+      📋
+    </div>
+
+    <h2>No assigned operations</h2>
+
+    <p>
+      There are currently no operations
+      assigned to you.
+    </p>
+
+  </div>
+
+
+  <div
+    class="operations-grid"
+    *ngIf="
+      !loading &&
+      operations.length > 0
+    ">
+
+    <article
+      class="operation-card"
+      *ngFor="
+        let operation of operations
+      ">
+
+
+      <div class="card-header">
+
+        <div>
+
+          <span class="operation-label">
+            OPERATION
+          </span>
+
+          <h2>
+            #{{ operation.operation_id }}
+          </h2>
+
+        </div>
+
+        <span
+          class="status"
+          [class.pending]="
+            operation.status === 'PENDING'
+          "
+          [class.progress]="
+            operation.status === 'IN_PROGRESS'
+          "
+          [class.completed]="
+            operation.status === 'COMPLETED'
+          ">
+
+          {{ operation.status }}
+
+        </span>
+
+      </div>
+
+
+      <div class="operation-info">
+
+        <div class="info-item">
+
+          <span class="label">
+            Command
+          </span>
+
+          <strong>
+            #{{ operation.command_id }}
+          </strong>
+
+        </div>
+
+
+        <div class="info-item">
+
+          <span class="label">
+            Type
+          </span>
+
+          <strong>
+            {{ operation.operation_type }}
+          </strong>
+
+        </div>
+
+
+        <div class="info-item">
+
+          <span class="label">
+            Client
+          </span>
+
+          <strong>
+            {{ operation.client.name }}
+          </strong>
+
+        </div>
+
+
+        <div class="info-item">
+
+          <span class="label">
+            Vehicle
+          </span>
+
+          <strong>
+            {{ operation.vehicle.registration_number }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <div class="sections">
+
+        <div class="section-title">
+          Sections to process
+        </div>
+
+
+        <div
+          class="section-row"
+          *ngFor="
+            let section of operation.sections
+          ">
+
+          <div class="section-main">
+
+            <strong>
+              {{ section.section_code }}
+            </strong>
+
+            <span>
+              {{ section.section_name }}
+            </span>
+
+          </div>
+
+
+          <div class="section-product">
+
+            <strong>
+              {{ section.product_name }}
+            </strong>
+
+            <span>
+              {{ section.product_code }}
+            </span>
+
+          </div>
+
+
+          <div class="section-weight">
+
+            <strong>
+              {{
+                section.expected_weight
+                  | number:'1.0-3'
+              }}
+              kg
+            </strong>
+
+            <span>
+              Expected
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="card-footer">
+
+        <div class="total">
+
+          <span>
+            Total expected
+          </span>
+
+          <strong>
+            {{
+              getTotalExpectedWeight(operation)
+                | number:'1.0-3'
+            }}
+            kg
+          </strong>
+
+        </div>
+
+
+        <button
+          class="start-button"
+          *ngIf="
+            operation.status === 'PENDING'
+          "
+          (click)="startOperation(operation)"
+          [disabled]="
+            isStarting(operation.operation_id)
+          ">
+
+          <span
+            *ngIf="
+              !isStarting(operation.operation_id)
+            ">
+
+            ▶ Start weighing
+
+          </span>
+
+          <span
+            *ngIf="
+              isStarting(operation.operation_id)
+            ">
+
+            Starting...
+
+          </span>
+
+        </button>
+
+
+        <button
+          class="continue-button"
+          *ngIf="
+            operation.status === 'IN_PROGRESS'
+          "
+          (click)="startOperation(operation)">
+
+          Continue weighing
+
+        </button>
+
+
+        <span
+          class="completed-label"
+          *ngIf="
+            operation.status === 'COMPLETED'
+          ">
+
+          ✓ Completed
+
+        </span>
+ 
+      </div>
+
+    </article>
+
+  </div>
+
+</div>

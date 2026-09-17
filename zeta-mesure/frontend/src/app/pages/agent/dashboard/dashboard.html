@@ -1,0 +1,784 @@
+<div class="dashboard-page">
+
+    <!-- ================================================= -->
+    <!-- PAGE HEADER -->
+    <!-- ================================================= -->
+
+    <div class="page-header">
+
+        <div>
+            <h1>Agent Dashboard</h1>
+
+            <p>
+                Overview of your assigned operations, weighings and reconciliations.
+            </p>
+        </div>
+
+        <button
+            class="btn-refresh"
+            type="button"
+            (click)="refreshDashboard()">
+
+            ↻ Refresh
+
+        </button>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- ERROR MESSAGE -->
+    <!-- ================================================= -->
+
+    <div
+        class="alert error"
+        *ngIf="errorMessage">
+
+        {{ errorMessage }}
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- LOADING -->
+    <!-- ================================================= -->
+
+    <div
+        class="loading"
+        *ngIf="loading">
+
+        <div class="loading-spinner"></div>
+
+        <span>Loading dashboard...</span>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- DASHBOARD CONTENT -->
+    <!-- ================================================= -->
+
+    <div *ngIf="!loading">
+
+        <!-- ================================================= -->
+        <!-- OVERVIEW CARDS -->
+        <!-- ================================================= -->
+
+        <div class="stats-grid">
+
+            <!-- OPERATIONS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon blue">
+                    ▣
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Assigned Operations
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalOperations }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        {{ inProgressOperations }} in progress
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- WEIGHINGS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon purple">
+                    ⚖
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Total Weighings
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalWeighings }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        {{ validWeighings }} valid
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- RECONCILIATIONS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon green">
+                    ✓
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Reconciliations
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalReconciliations }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        {{ okReconciliations }} OK / {{ discrepancyReconciliations }} discrepancy
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- ALERTS -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon red">
+                    ⚠
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Open Alerts
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ openAlerts }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        {{ handledAlerts }} handled
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- WEIGHED QUANTITY -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon cyan">
+                    📦
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Total Weighed
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ totalWeighedQuantity | number:'1.0-3' }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        kg recorded
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- COMPLETED -->
+
+            <div class="stat-card">
+
+                <div class="stat-icon orange">
+                    ✔
+                </div>
+
+                <div class="stat-content">
+
+                    <span class="stat-label">
+                        Completed Operations
+                    </span>
+
+                    <strong class="stat-value">
+                        {{ completedOperations }}
+                    </strong>
+
+                    <span class="stat-detail">
+                        {{ pendingOperations }} pending
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- MAIN CONTENT GRID -->
+        <!-- ================================================= -->
+
+        <div class="content-grid">
+
+            <!-- ================================================= -->
+            <!-- OPERATIONS SUMMARY -->
+            <!-- ================================================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Operations Overview</h2>
+
+                        <p>
+                            Current state of your assigned operations.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="overview-list">
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                ▣
+                            </span>
+
+                            <div>
+                                <strong>Total Assigned</strong>
+                                <span>
+                                    Operations in your queue
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ totalOperations }}
+                        </strong>
+
+                    </div>
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                ⏳
+                            </span>
+
+                            <div>
+                                <strong>Pending</strong>
+                                <span>
+                                    Waiting to be started
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ pendingOperations }}
+                        </strong>
+
+                    </div>
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                ▶
+                            </span>
+
+                            <div>
+                                <strong>In Progress</strong>
+                                <span>
+                                    Currently being handled
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ inProgressOperations }}
+                        </strong>
+
+                    </div>
+
+                    <div class="overview-row">
+
+                        <div class="overview-left">
+
+                            <span class="overview-icon">
+                                ✔
+                            </span>
+
+                            <div>
+                                <strong>Completed</strong>
+                                <span>
+                                    Successfully finished
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <strong class="overview-number">
+                            {{ completedOperations }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ================================================= -->
+            <!-- WEIGHING SUMMARY -->
+            <!-- ================================================= -->
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h2>Weighing Overview</h2>
+
+                        <p>
+                            Summary of all recorded weighings.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="stock-summary">
+
+                    <div class="stock-total">
+
+                        <span>
+                            Total weighed quantity
+                        </span>
+
+                        <strong>
+                            {{ totalWeighedQuantity | number:'1.0-3' }}
+                            <small>kg</small>
+                        </strong>
+
+                    </div>
+
+                    <div class="stock-count">
+
+                        <div>
+                            <span>
+                                Valid weighings
+                            </span>
+
+                            <strong>
+                                {{ validWeighings }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>
+                                Invalid weighings
+                            </span>
+
+                            <strong class="low-stock-number">
+                                {{ invalidWeighings }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- RECENT OPERATIONS -->
+        <!-- ================================================= -->
+
+        <div class="card movements-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Recent Operations</h2>
+
+                    <p>
+                        Latest operations assigned to you.
+                    </p>
+                </div>
+
+            </div>
+
+            <div
+                class="movement-list"
+                *ngIf="recentOperations.length > 0">
+
+                <div
+                    class="movement-row"
+                    *ngFor="let operation of recentOperations">
+
+                    <div class="movement-icon movement-in">
+                        ▣
+                    </div>
+
+                    <div class="movement-info">
+
+                        <strong>
+                            Operation #{{ operation.operation_id }}
+                        </strong>
+
+                        <span>
+                            {{ operation.operation_type }}
+                            —
+                            {{ operation.client?.name || 'Unknown client' }}
+                            —
+                            {{ operation.vehicle?.registration_number || 'No vehicle' }}
+                        </span>
+
+                    </div>
+
+                    <div class="movement-quantity">
+
+                        <span
+                            class="status-badge"
+                            [ngClass]="getOperationStatusClass(operation.status)">
+
+                            {{ getOperationStatusLabel(operation.status) }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="movement-date">
+
+                        {{ operation.sections?.length || 0 }} section(s)
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div
+                class="empty"
+                *ngIf="recentOperations.length === 0">
+
+                <div class="empty-icon">
+                    ▣
+                </div>
+
+                <strong>
+                    No operations assigned
+                </strong>
+
+                <span>
+                    Your assigned operations will appear here.
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- RECENT RECONCILIATIONS -->
+        <!-- ================================================= -->
+
+        <div class="card movements-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Recent Reconciliations</h2>
+
+                    <p>
+                        Latest reconciliation results.
+                    </p>
+                </div>
+
+            </div>
+
+            <div
+                class="movement-list"
+                *ngIf="recentReconciliations.length > 0">
+
+                <div
+                    class="movement-row"
+                    *ngFor="let reconciliation of recentReconciliations">
+
+                    <div
+                        class="movement-icon"
+                        [ngClass]="
+                            reconciliation.status === 'OK'
+                                ? 'movement-in'
+                                : 'movement-out'
+                        ">
+
+                        {{ reconciliation.status === 'OK' ? '✓' : '!' }}
+
+                    </div>
+
+                    <div class="movement-info">
+
+                        <strong>
+                            Operation #{{ reconciliation.operation_id }}
+                        </strong>
+
+                        <span>
+                            Expected {{ reconciliation.expected_weight | number:'1.0-3' }} kg
+                            —
+                            Actual {{ reconciliation.weighed_weight | number:'1.0-3' }} kg
+                        </span>
+
+                    </div>
+
+                    <div class="movement-quantity">
+
+                        <strong>
+                            {{ reconciliation.difference > 0 ? '+' : '' }}
+                            {{ reconciliation.difference | number:'1.0-3' }}
+                        </strong>
+
+                        <span>kg</span>
+
+                    </div>
+
+                    <div class="movement-date">
+
+                        {{ reconciliation.status }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div
+                class="empty"
+                *ngIf="recentReconciliations.length === 0">
+
+                <div class="empty-icon">
+                    ⚖
+                </div>
+
+                <strong>
+                    No reconciliation results
+                </strong>
+
+                <span>
+                    Reconciliation history will appear here.
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- OPEN ALERTS -->
+        <!-- ================================================= -->
+
+        <div class="card movements-card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Open Alerts</h2>
+
+                    <p>
+                        Alerts that require attention.
+                    </p>
+                </div>
+
+            </div>
+
+            <div
+                class="movement-list"
+                *ngIf="openAlertsList.length > 0">
+
+                <div
+                    class="movement-row"
+                    *ngFor="let alert of openAlertsList">
+
+                    <div class="movement-icon movement-out">
+                        ⚠
+                    </div>
+
+                    <div class="movement-info">
+
+                        <strong>
+                            {{ alert.alert_type }}
+                        </strong>
+
+                        <span>
+                            Operation #{{ alert.operation_id }}
+                        </span>
+
+                    </div>
+
+                    <div class="movement-quantity">
+
+                        <span
+                            class="status-badge"
+                            [ngClass]="getAlertStatusClass(alert.status)">
+
+                            {{ getAlertStatusLabel(alert.status) }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="movement-date">
+
+                        {{ alert.created_at | date:'medium' }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div
+                class="empty"
+                *ngIf="openAlertsList.length === 0">
+
+                <div class="empty-icon">
+                    ✓
+                </div>
+
+                <strong>
+                    No open alerts
+                </strong>
+
+                <span>
+                    Everything is under control.
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- QUICK ACTIONS -->
+        <!-- ================================================= -->
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>Quick Actions</h2>
+
+                    <p>
+                        Jump to the main areas of your workspace.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="areas-grid">
+
+                <a
+                    class="area-item"
+                    routerLink="/agent/operations">
+
+                    <span class="area-icon">
+                        ▣
+                    </span>
+
+                    <div>
+                        <strong>Operations</strong>
+                        <span>
+                            View and manage assigned operations.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/agent/weighing">
+
+                    <span class="area-icon">
+                        ⚖
+                    </span>
+
+                    <div>
+                        <strong>Weighing</strong>
+                        <span>
+                            Record and validate weighings.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/agent/reconciliation">
+
+                    <span class="area-icon">
+                        ✓
+                    </span>
+
+                    <div>
+                        <strong>Reconciliation</strong>
+                        <span>
+                            Review reconciliation results.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+                <a
+                    class="area-item"
+                    routerLink="/agent/dashboard">
+
+                    <span class="area-icon">
+                        ⌂
+                    </span>
+
+                    <div>
+                        <strong>Dashboard</strong>
+                        <span>
+                            Return to this overview.
+                        </span>
+                    </div>
+
+                    <span class="area-arrow">
+                        →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

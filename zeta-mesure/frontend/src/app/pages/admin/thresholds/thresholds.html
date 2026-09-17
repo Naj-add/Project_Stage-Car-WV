@@ -1,0 +1,317 @@
+<div class="thresholds-page">
+
+  <!-- HEADER -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>Threshold Management</h1>
+
+      <p>
+        Define the acceptable weight difference for each product.
+      </p>
+
+    </div>
+
+
+    <button
+      class="btn-primary"
+      (click)="openCreateForm()">
+
+      + Define Threshold
+
+    </button>
+
+  </div>
+
+
+  <!-- SUCCESS -->
+
+  <div
+    class="alert success"
+    *ngIf="successMessage">
+
+    {{ successMessage }}
+
+  </div>
+
+
+  <!-- ERROR -->
+
+  <div
+    class="alert error"
+    *ngIf="errorMessage">
+
+    {{ errorMessage }}
+
+  </div>
+
+
+  <!-- FORM -->
+
+  <div
+    class="form-card"
+    *ngIf="showForm">
+
+    <div class="form-header">
+
+      <div>
+
+        <h2>
+
+          {{
+            editingThreshold
+              ? 'Edit Threshold'
+              : 'Define Threshold'
+          }}
+
+        </h2>
+
+        <p
+          class="form-subtitle"
+          *ngIf="editingThreshold">
+
+          Editing:
+          {{ getProductName(editingThreshold) }}
+
+        </p>
+
+      </div>
+
+
+      <button
+        class="close-button"
+        (click)="closeForm()">
+
+        ×
+
+      </button>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- PRODUCT -->
+
+      <div class="form-group">
+
+        <label>
+          Product *
+        </label>
+
+        <select
+          [(ngModel)]="form.product_id"
+          [disabled]="editingThreshold !== null">
+
+          <option
+            [ngValue]="null">
+
+            Select a product
+
+          </option>
+
+
+          <option
+            *ngFor="let product of products"
+            [ngValue]="product.product_id">
+
+            {{ product.name }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- THRESHOLD -->
+
+      <div class="form-group">
+
+        <label>
+          Weight Threshold *
+        </label>
+
+        <div class="input-with-unit">
+
+          <input
+            type="number"
+            min="0"
+            step="0.001"
+            [(ngModel)]="form.threshold_kg"
+            placeholder="Example: 100">
+
+          <span>kg</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="form-actions">
+
+      <button
+        class="btn-secondary"
+        (click)="closeForm()">
+
+        Cancel
+
+      </button>
+
+
+      <button
+        class="btn-primary"
+        (click)="saveThreshold()"
+        [disabled]="saving">
+
+        {{
+          saving
+            ? 'Saving...'
+            : editingThreshold
+              ? 'Update Threshold'
+              : 'Save Threshold'
+        }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- LOADING -->
+
+  <div
+    class="loading"
+    *ngIf="loading">
+
+    Loading thresholds...
+
+  </div>
+
+
+  <!-- TABLE -->
+
+  <div
+    class="table-card"
+    *ngIf="!loading">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+
+          <th>Product</th>
+
+          <th>Code</th>
+
+          <th>Threshold</th>
+
+          <th>Unit</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let threshold of thresholds">
+
+          <td>
+            {{ threshold.threshold_id }}
+          </td>
+
+
+          <td>
+
+            <strong>
+              {{ getProductName(threshold) }}
+            </strong>
+
+          </td>
+
+
+          <td>
+
+            {{
+              threshold.product?.product_id
+                ? threshold.product?.product_id
+                : threshold.product_id
+            }}
+
+          </td>
+
+
+          <td>
+
+            <strong>
+              {{ threshold.threshold_kg | number:'1.0-3' }}
+            </strong>
+
+          </td>
+
+
+          <td>
+            KG
+          </td>
+
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button
+                class="btn-edit"
+                (click)="openEditForm(threshold)">
+
+                Edit
+
+              </button>
+
+
+              <button
+                class="btn-delete"
+                (click)="deleteThreshold(threshold)">
+
+                Delete
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+
+        <tr
+          *ngIf="thresholds.length === 0">
+
+          <td
+            colspan="6"
+            class="empty">
+
+            No thresholds defined.
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

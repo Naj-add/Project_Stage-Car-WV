@@ -1,0 +1,422 @@
+<div class="commands-page">
+
+  <!-- PAGE HEADER -->
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>My Commands</h1>
+
+      <p>
+        Create and follow your merchandise commands.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="secondary-btn"
+      (click)="loadCommands()"
+    >
+      ↻ Refresh
+    </button>
+
+  </div>
+
+
+  <!-- CREATE COMMAND -->
+
+  <div class="form-card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>Create Command</h2>
+
+        <p>
+          Define the products and expected quantities.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- CLIENT + OPERATION -->
+
+    <div class="client-info">
+
+      <div class="form-group">
+
+        <label>
+          Client
+        </label>
+
+        <div class="readonly-field">
+
+          Client #{{ clientId }}
+
+        </div>
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>
+          Operation Type
+        </label>
+
+        <select
+          [(ngModel)]="operationType"
+        >
+
+          <option value="ACHAT">
+            Achat
+          </option>
+
+          <option value="ALIMENTATION_STOCK">
+            Alimentation stock
+          </option>
+
+          <option value="CHANGEMENT_TRANSPORT">
+            Changement transport
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- PRODUCTS -->
+
+    <div class="products-section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h3>Products</h3>
+
+          <p>
+            Add the merchandise included in this command.
+          </p>
+
+        </div>
+
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="addLine()"
+        >
+          + Add product
+        </button>
+
+      </div>
+
+
+      <!-- LOADING PRODUCTS -->
+
+      <div
+        class="loading-products"
+        *ngIf="loadingProducts"
+      >
+
+        Loading products...
+
+      </div>
+
+
+      <!-- PRODUCT LINES -->
+
+      <div
+        class="product-line"
+        *ngFor="
+          let line of lines;
+          let i = index
+        "
+      >
+
+        <div class="line-number">
+          {{ i + 1 }}
+        </div>
+
+
+        <!-- PRODUCT -->
+
+        <div class="form-group product-field">
+
+          <label>
+            Product
+          </label>
+
+          <select
+            [(ngModel)]="line.product_id"
+            [disabled]="loadingProducts"
+          >
+
+            <option [ngValue]="null">
+              Select a product
+            </option>
+
+            <option
+              *ngFor="let product of products"
+              [ngValue]="product.product_id"
+            >
+
+              {{ product.name }} ({{ product.code }})
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- EXPECTED WEIGHT -->
+
+        <div class="form-group weight-field">
+
+          <label>
+            Expected Weight
+          </label>
+
+          <div class="weight-input">
+
+            <input
+              type="number"
+              min="0"
+              step="0.001"
+              [(ngModel)]="line.expected_weight"
+              placeholder="Example: 12000"
+            />
+
+            <span>
+              kg
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- REMOVE -->
+
+        <button
+          type="button"
+          class="remove-btn"
+          [disabled]="lines.length === 1"
+          (click)="removeLine(i)"
+          title="Remove product"
+        >
+          ✕
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- ACTIONS -->
+
+    <div class="actions">
+
+      <button
+        type="button"
+        class="primary-btn"
+        [disabled]="
+          saving ||
+          loadingProducts
+        "
+        (click)="createCommand()"
+      >
+
+        {{
+          saving
+            ? 'Creating...'
+            : 'Create Command'
+        }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- COMMAND LIST -->
+
+  <div class="table-card">
+
+    <div class="card-header">
+
+      <div>
+
+        <h2>My Commands</h2>
+
+        <p>
+          View your submitted commands and their products.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- LOADING -->
+
+    <div
+      class="loading"
+      *ngIf="loading"
+    >
+
+      Loading commands...
+
+    </div>
+
+
+    <!-- EMPTY -->
+
+    <div
+      class="empty"
+      *ngIf="
+        !loading &&
+        commands.length === 0
+      "
+    >
+
+      <div class="empty-icon">
+        📋
+      </div>
+
+      <strong>
+        No commands found
+      </strong>
+
+      <span>
+        Your submitted commands will appear here.
+      </span>
+
+    </div>
+
+
+    <!-- COMMAND LIST -->
+
+    <div
+      class="command-list"
+      *ngIf="
+        !loading &&
+        commands.length > 0
+      "
+    >
+
+      <div
+        class="command-item"
+        *ngFor="let command of commands"
+      >
+
+        <div class="command-main">
+
+          <!-- COMMAND ICON -->
+
+          <div class="command-icon">
+            📋
+          </div>
+
+
+          <!-- COMMAND INFO -->
+
+          <div class="command-info">
+
+            <div class="command-title">
+
+              <strong>
+                Command #{{ command.command_id }}
+              </strong>
+
+              <span class="status">
+                {{ command.status }}
+              </span>
+
+            </div>
+
+
+            <div class="command-meta">
+
+              <span>
+                Type:
+                <strong>
+                  {{ command.operation_type }}
+                </strong>
+              </span>
+
+              <span>
+                Created:
+                {{ command.created_at | date:'medium' }}
+              </span>
+
+            </div>
+
+
+            <!-- PRODUCTS -->
+
+            <div
+              class="command-products"
+              *ngIf="
+                command.lines &&
+                command.lines.length > 0
+              "
+            >
+
+              <div
+                class="command-product"
+                *ngFor="let line of command.lines"
+              >
+
+                <div class="product-info">
+
+                  <span class="product-name">
+                    {{ getProductName(line.product_id) }}
+                  </span>
+
+                  <span class="product-id">
+                    Product #{{ line.product_id }}
+                  </span>
+
+                </div>
+
+                <span class="product-weight">
+                  {{ line.expected_weight | number:'1.0-3' }}
+                  kg
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+        <div class="command-actions">
+
+          <a 
+           class="details-btn"
+           [routerLink]="['/client/commands', command.command_id]"
+           >
+
+           View details →
+
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

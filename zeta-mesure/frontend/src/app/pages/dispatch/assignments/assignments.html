@@ -1,0 +1,260 @@
+<div class="assignments-page">
+
+  <!-- PAGE HEADER -->
+
+  <div class="page-header">
+
+    <div>
+      <h1>Command Assignments</h1>
+
+      <p>
+        Assign pending commands to preparation agents.
+      </p>
+    </div>
+
+    <button
+      class="secondary-btn"
+      type="button"
+      (click)="loadData()"
+    >
+      ↻ Refresh
+    </button>
+
+  </div>
+
+
+  <!-- NEW ASSIGNMENT -->
+
+  <div class="form-card">
+
+    <div class="card-header">
+
+      <div>
+        <h2>New Assignment</h2>
+
+        <p>
+          Select a command and assign it to a preparation agent.
+        </p>
+      </div>
+
+    </div>
+
+
+    <div class="form-grid">
+
+      <!-- COMMAND -->
+
+      <div class="form-group">
+
+        <label>
+          Command
+        </label>
+
+        <select
+          [(ngModel)]="selectedCommandId"
+        >
+
+          <option [ngValue]="null">
+            Select command
+          </option>
+
+          <option
+            *ngFor="let command of commands"
+            [ngValue]="command.command_id"
+          >
+
+            Command #{{ command.command_id }}
+
+            —
+            {{ command.operation_type }}
+
+            —
+            {{ command.status }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <!-- AGENT -->
+
+      <div class="form-group">
+
+        <label>
+          Agent User ID
+        </label>
+
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="selectedUserId"
+          placeholder="Example: 3"
+        />
+
+        <small class="help-text">
+          Enter the User ID of the preparation agent.
+        </small>
+
+      </div>
+      <div class="form-group">
+
+        <label for="vehicle">
+          Vehicle
+        </label>
+
+        <select
+          id="vehicle"
+          [(ngModel)]="selectedVehicleId">
+
+          <option [ngValue]="null">
+            Select vehicle
+          </option>
+
+          <option
+            *ngFor="let vehicle of vehicles"
+            [ngValue]="vehicle.vehicle_id">
+
+            {{ vehicle.registration_number }}
+            -
+            {{ vehicle.driver_name || 'No driver' }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+
+    <!-- ACTIONS -->
+
+    <div class="form-actions">
+
+      <button
+        class="primary-btn"
+        type="button"
+        [disabled]="loading"
+        (click)="assign()"
+      >
+
+        Assign to Agent
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ASSIGNMENTS -->
+
+  <div class="table-card">
+
+    <div class="table-header">
+
+      <div>
+        <h2>Current Assignments</h2>
+
+        <p>
+          Commands already assigned to preparation agents.
+        </p>
+      </div>
+
+    </div>
+
+
+    <!-- LOADING -->
+
+    <div
+      class="loading"
+      *ngIf="loading"
+    >
+
+      Loading assignments...
+
+    </div>
+
+
+    <!-- EMPTY -->
+
+    <div
+      class="empty"
+      *ngIf="
+        !loading &&
+        dispatches.length === 0
+      "
+    >
+
+      <div class="empty-icon">
+        📋
+      </div>
+
+      <strong>
+        No assignments found
+      </strong>
+
+      <span>
+        Assigned commands will appear here.
+      </span>
+
+    </div>
+
+
+    <!-- ASSIGNMENTS -->
+
+    <div
+      class="assignment-list"
+      *ngIf="
+        !loading &&
+        dispatches.length > 0
+      "
+    >
+
+      <div
+        class="assignment-item"
+        *ngFor="let dispatch of dispatches"
+      >
+
+        <div class="assignment-main">
+
+          <div class="assignment-icon">
+            📋
+          </div>
+
+          <div>
+
+            <strong>
+              Command #{{ dispatch.command_id }}
+            </strong>
+
+            <span>
+              Preparation Agent #{{ dispatch.user_id }}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="assignment-date">
+
+          <small>
+            Assigned
+          </small>
+
+          <span>
+            {{ dispatch.assigned_at | date:'medium' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

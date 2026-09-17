@@ -1,0 +1,441 @@
+<div class="transport-incidents-page">
+
+  <div class="page-header">
+
+    <div>
+      <h1>Transport Incidents</h1>
+
+      <p>
+        Manage vehicle breakdowns and transport changes.
+      </p>
+    </div>
+
+    <button
+      class="refresh-button"
+      (click)="refresh()"
+      [disabled]="loading"
+    >
+      ↻ Refresh
+    </button>
+
+  </div>
+
+
+  <div
+    *ngIf="successMessage"
+    class="message success-message"
+  >
+    ✓ {{ successMessage }}
+  </div>
+
+
+  <div
+    *ngIf="errorMessage"
+    class="message error-message"
+  >
+    {{ errorMessage }}
+  </div>
+
+
+  <div class="summary-card">
+
+    <div class="summary-icon">
+      🚛
+    </div>
+
+    <div>
+      <span>Total incidents</span>
+
+      <strong>
+        {{ incidents.length }}
+      </strong>
+    </div>
+
+  </div>
+
+
+  <div
+    *ngIf="loading"
+    class="loading-state"
+  >
+    Loading transport incidents...
+  </div>
+
+
+  <div
+    *ngIf="!loading && incidents.length === 0"
+    class="empty-state"
+  >
+    <div class="empty-icon">
+      ✓
+    </div>
+
+    <h3>No transport incidents</h3>
+
+    <p>
+      No vehicle breakdown has been reported.
+    </p>
+  </div>
+
+
+  <div
+    *ngIf="!loading && incidents.length > 0"
+    class="table-card"
+  >
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+
+          <th>Operation</th>
+
+          <th>Original Vehicle</th>
+
+          <th>Replacement</th>
+
+          <th>Perimeter</th>
+
+          <th>Status</th>
+
+          <th>Created</th>
+
+          <th>Action</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let incident of incidents; trackBy: trackByIncidentId"
+        >
+
+          <td>
+            #{{ incident.incident_id }}
+          </td>
+
+
+          <td>
+            #{{ incident.operation_id }}
+          </td>
+
+
+          <td>
+
+            <strong>
+              {{
+                incident.original_vehicle_registration
+                || '—'
+              }}
+            </strong>
+
+          </td>
+
+
+          <td>
+
+            <span
+              *ngIf="incident.replacement_vehicle_registration"
+            >
+              {{
+                incident.replacement_vehicle_registration
+              }}
+            </span>
+
+            <span
+              *ngIf="!incident.replacement_vehicle_registration"
+              class="muted"
+            >
+              Not declared
+            </span>
+
+          </td>
+
+
+          <td>
+
+            <span
+              *ngIf="incident.perimeter"
+              class="perimeter-badge"
+            >
+              {{ incident.perimeter }}
+            </span>
+
+            <span
+              *ngIf="!incident.perimeter"
+              class="muted"
+            >
+              —
+            </span>
+
+          </td>
+
+
+          <td>
+
+            <span
+              class="status-badge"
+              [ngClass]="
+                getStatusClass(incident.status)
+              "
+            >
+              {{ getStatusLabel(incident.status) }}
+            </span>
+
+          </td>
+
+
+          <td>
+
+            {{
+              incident.created_at
+                ? (incident.created_at | date:'dd/MM/yyyy HH:mm')
+                : '—'
+            }}
+
+          </td>
+
+
+          <td class="actions-cell">
+
+            <!-- OPEN -->
+            <button
+              *ngIf="normalizeStatus(incident.status) === 'OPEN'"
+              class="action-button visa-button"
+              (click)="giveVisa(incident)"
+              [disabled]="isProcessing(incident)"
+            >
+              {{
+                isProcessing(incident)
+                  ? 'Processing...'
+                  : 'Visa Breakdown'
+              }}
+            </button>
+
+
+            <!-- BO VISA GIVEN -->
+            <button
+              *ngIf="normalizeStatus(incident.status) === 'VISA_BO'"
+              class="action-button replacement-button"
+              (click)="openReplacement(incident)"
+            >
+              Declare Replacement
+            </button>
+
+
+            <!-- REPLACEMENT DECLARED -->
+            <button
+              *ngIf="
+                normalizeStatus(incident.status) ===
+                'REPLACEMENT_DECLARED'
+              "
+              class="action-button validate-button"
+              (click)="validateIncident(incident)"
+              [disabled]="isProcessing(incident)"
+            >
+              {{
+                isProcessing(incident)
+                  ? 'Processing...'
+                  : 'Validate'
+              }}
+            </button>
+
+
+            <!-- VALIDATED -->
+            <span
+              *ngIf="normalizeStatus(incident.status) === 'VALIDATED'"
+              class="validated-label"
+            >
+              ✓ Validated
+            </span>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- Replacement dialog -->
+
+  <div
+    *ngIf="selectedIncident"
+    class="modal-overlay"
+    (click)="closeReplacement()"
+  >
+
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="replacement-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="modal-header">
+
+        <div>
+
+          <h2 id="replacement-modal-title">
+            Declare Replacement Vehicle
+          </h2>
+
+          <p>
+            Incident #{{ selectedIncident.incident_id }}
+          </p>
+
+        </div>
+
+        <button
+          class="close-button"
+          (click)="closeReplacement()"
+          aria-label="Close"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+
+        <div class="incident-info">
+
+          <div>
+            <span>Operation</span>
+            <strong>
+              #{{ selectedIncident.operation_id }}
+            </strong>
+          </div>
+
+          <div>
+            <span>Original vehicle</span>
+            <strong>
+              {{
+                selectedIncident
+                  .original_vehicle_registration
+                || '—'
+              }}
+            </strong>
+          </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="replacement-vehicle">
+            Replacement vehicle
+          </label>
+
+          <select
+            id="replacement-vehicle"
+            [(ngModel)]="replacementVehicleId"
+            [disabled]="loadingVehicles"
+          >
+
+            <option [ngValue]="null">
+              Select a vehicle
+            </option>
+
+            <option
+              *ngFor="
+                let vehicle of availableVehicles;
+                trackBy: trackByVehicleId
+              "
+              [ngValue]="vehicle.vehicle_id"
+            >
+              {{ vehicle.registration_number }}{{ vehicle.vehicle_type ? ' — ' + vehicle.vehicle_type : '' }}
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="replacement-perimeter">
+            Replacement perimeter
+          </label>
+
+          <select
+            id="replacement-perimeter"
+            [(ngModel)]="selectedPerimeter"
+          >
+
+            <option value="COMPLET">
+              COMPLET
+            </option>
+
+            <option value="TETE">
+              TÊTE
+            </option>
+
+            <option value="REMORQUE">
+              REMORQUE
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="info-box">
+
+          <strong>Transport change</strong>
+
+          <p>
+            The replacement vehicle and perimeter
+            will be recorded for this incident.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="modal-footer">
+
+        <button
+          class="cancel-button"
+          (click)="closeReplacement()"
+        >
+          Cancel
+        </button>
+
+        <button
+          class="confirm-button"
+          (click)="declareReplacement()"
+          [disabled]="
+            !replacementVehicleId ||
+            processingIncidentId !== null
+          "
+        >
+
+          {{
+            processingIncidentId !== null
+              ? 'Saving...'
+              : 'Declare Replacement'
+          }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

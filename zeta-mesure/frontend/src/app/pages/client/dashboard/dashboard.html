@@ -1,0 +1,530 @@
+<div class="dashboard-page">
+
+  <!-- HEADER -->
+
+  <div class="dashboard-header">
+
+    <div>
+
+      <span class="welcome-label">
+        CLIENT PORTAL
+      </span>
+
+      <h1>
+        Welcome back 👋
+      </h1>
+
+      <p>
+        Monitor your merchandise commands and weighing operations.
+      </p>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="refresh-btn"
+        (click)="loadDashboard()"
+      >
+        ↻ Refresh
+      </button>
+
+      <a
+        routerLink="/client/commands"
+        class="create-btn"
+      >
+        + New Command
+      </a>
+
+    </div>
+
+  </div>
+
+
+  <!-- LOADING -->
+
+  <div
+    class="loading-card"
+    *ngIf="loading"
+  >
+
+    <div class="spinner"></div>
+
+    <strong>
+      Loading your dashboard...
+    </strong>
+
+  </div>
+
+
+  <!-- DASHBOARD -->
+
+  <div *ngIf="!loading">
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats-grid">
+
+
+      <!-- TOTAL -->
+
+      <div class="stat-card blue">
+
+        <div class="stat-icon">
+          📦
+        </div>
+
+        <div class="stat-content">
+
+          <span>
+            Total Commands
+          </span>
+
+          <strong>
+            {{ totalCommands }}
+          </strong>
+
+          <small>
+            All submitted commands
+          </small>
+
+        </div>
+
+      </div>
+
+
+      <!-- PENDING -->
+
+      <div class="stat-card orange">
+
+        <div class="stat-icon">
+          ⏳
+        </div>
+
+        <div class="stat-content">
+
+          <span>
+            Pending
+          </span>
+
+          <strong>
+            {{ pendingCommands }}
+          </strong>
+
+          <small>
+            Waiting to start
+          </small>
+
+        </div>
+
+      </div>
+
+
+      <!-- IN PROGRESS -->
+
+      <div class="stat-card purple">
+
+        <div class="stat-icon">
+          ↻
+        </div>
+
+        <div class="stat-content">
+
+          <span>
+            In Progress
+          </span>
+
+          <strong>
+            {{ inProgressCommands }}
+          </strong>
+
+          <small>
+            Currently being processed
+          </small>
+
+        </div>
+
+      </div>
+
+
+      <!-- COMPLETED -->
+
+      <div class="stat-card green">
+
+        <div class="stat-icon">
+          ✓
+        </div>
+
+        <div class="stat-content">
+
+          <span>
+            Completed
+          </span>
+
+          <strong>
+            {{ completedCommands }}
+          </strong>
+
+          <small>
+            Successfully completed
+          </small>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- MAIN GRID -->
+
+    <div class="main-grid">
+
+
+      <!-- RECENT COMMANDS -->
+
+      <div class="dashboard-card commands-card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h2>
+              Recent Commands
+            </h2>
+
+            <p>
+              Your latest merchandise operations.
+            </p>
+
+          </div>
+
+          <a
+            routerLink="/client/commands"
+            class="view-all"
+          >
+            View all →
+          </a>
+
+        </div>
+
+
+        <!-- EMPTY -->
+
+        <div
+          class="empty-state"
+          *ngIf="recentCommands.length === 0"
+        >
+
+          <div class="empty-icon">
+            📋
+          </div>
+
+          <strong>
+            No commands yet
+          </strong>
+
+          <span>
+            Create your first merchandise command.
+          </span>
+
+          <a
+            routerLink="/client/commands"
+            class="empty-btn"
+          >
+            Create Command
+          </a>
+
+        </div>
+
+
+        <!-- COMMANDS -->
+
+        <div
+          class="recent-command-list"
+          *ngIf="recentCommands.length > 0"
+        >
+
+          <div
+            class="recent-command"
+            *ngFor="let command of recentCommands"
+          >
+
+            <div class="command-icon">
+              📦
+            </div>
+
+            <div class="command-info">
+
+              <div class="command-title">
+
+                <strong>
+                  Command #{{ command.command_id }}
+                </strong>
+
+                <span
+                  class="status"
+                  [ngClass]="getStatusClass(command.status)"
+                >
+                  {{ command.status }}
+                </span>
+
+              </div>
+
+              <div class="command-meta">
+
+                <span>
+                  {{ getOperationLabel(command.operation_type) }}
+                </span>
+
+                <span>
+                  {{ command.created_at | date:'mediumDate' }}
+                </span>
+
+              </div>
+
+            </div>
+
+            <a
+              class="command-arrow"
+              [routerLink]="[
+                '/client/commands',
+                command.command_id
+              ]"
+            >
+              →
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- QUICK ACTIONS -->
+
+      <div class="dashboard-card quick-card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h2>
+              Quick Actions
+            </h2>
+
+            <p>
+              Frequently used actions.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="quick-actions">
+
+
+          <a
+            routerLink="/client/commands"
+            class="quick-action primary"
+          >
+
+            <div class="quick-icon">
+              +
+            </div>
+
+            <div>
+
+              <strong>
+                Create Command
+              </strong>
+
+              <span>
+                Submit a new merchandise request
+              </span>
+
+            </div>
+
+            <span class="arrow">
+              →
+            </span>
+
+          </a>
+
+
+          <a
+            routerLink="/client/commands"
+            class="quick-action"
+          >
+
+            <div class="quick-icon">
+              📋
+            </div>
+
+            <div>
+
+              <strong>
+                My Commands
+              </strong>
+
+              <span>
+                View all your submitted commands
+              </span>
+
+            </div>
+
+            <span class="arrow">
+              →
+            </span>
+
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- INFORMATION ROW -->
+
+    <div class="bottom-grid">
+
+
+      <!-- OPERATION TYPES -->
+
+      <div class="dashboard-card">
+
+        <div class="card-header">
+
+          <div>
+
+            <h2>
+              Operations
+            </h2>
+
+            <p>
+              Distribution of your commands.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="operation-list">
+
+
+          <div class="operation-row">
+
+            <div class="operation-left">
+
+              <div class="operation-dot blue-dot"></div>
+
+              <span>
+                Purchases
+              </span>
+
+            </div>
+
+            <strong>
+              {{
+                commands.filter(
+                  c => c.operation_type === 'ACHAT'
+                ).length
+              }}
+            </strong>
+
+          </div>
+
+
+          <div class="operation-row">
+
+            <div class="operation-left">
+
+              <div class="operation-dot green-dot"></div>
+
+              <span>
+                Stock supply
+              </span>
+
+            </div>
+
+            <strong>
+              {{
+                commands.filter(
+                  c =>
+                    c.operation_type ===
+                    'ALIMENTATION_STOCK'
+                ).length
+              }}
+            </strong>
+
+          </div>
+
+
+          <div class="operation-row">
+
+            <div class="operation-left">
+
+              <div class="operation-dot orange-dot"></div>
+
+              <span>
+                Transport changes
+              </span>
+
+            </div>
+
+            <strong>
+              {{
+                commands.filter(
+                  c =>
+                    c.operation_type ===
+                    'CHANGEMENT_TRANSPORT'
+                ).length
+              }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ACCOUNT STATUS -->
+
+      <div class="dashboard-card account-card">
+
+        <div class="account-icon">
+          ✓
+        </div>
+
+        <div>
+
+          <span class="account-label">
+            ACCOUNT
+          </span>
+
+          <h2>
+            Client #{{ clientId }}
+          </h2>
+
+          <p>
+            Your account is active and ready to submit
+            merchandise commands.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
